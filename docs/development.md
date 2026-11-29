@@ -204,7 +204,7 @@ plates will show absent packages while the worked reading retains its dated
 measurement.
 
 Install Python 3.14, uv, `rsvg-convert`, Pandoc with a matching
-`pandoc-crossref`, and XeLaTeX with its packages on `PATH`. The recipe uses a
+`pandoc-crossref`, XeLaTeX with its packages, and BibTeX on `PATH`. The recipe uses a
 clean Git-indexed checkout named `line_set` and pins the engine used for these
 commands. Run from the root of this repository and choose an unused location
 for the engine checkout:
