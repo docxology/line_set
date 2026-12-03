@@ -105,8 +105,8 @@ number in place.
 
 The local validation surface, what each command needs, and the render path live
 in [`docs/development.md`](docs/development.md). Everything except rendering runs
-from this repository alone. Rendering is a stated external dependency: the PDF
-and HTML come from the separate `docxology/template` engine, cloned wherever you
+from this repository alone. The PDF, HTML, and EPUB come from the separate
+`docxology/template` engine, cloned wherever you
 like and pointed at an external projects root, with the qualified project name
 `working/line_set`. There is no assumed path from here to it. A rendered PDF is
 evidence that rendering succeeded; it is not independent validation of anything

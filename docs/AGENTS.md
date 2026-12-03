@@ -32,10 +32,14 @@ remains authoritative; the rules below add documentation-specific constraints.
 - `correspondence.md` owns the record of external design reviews: what was
   adopted, deferred, and declined, each with its reason. It is a decision
   record, not an endorsement chain.
+- `admission/` holds dated decisions and study design materials. Read the
+  local guidance in [admission/AGENTS.md](admission/AGENTS.md).
+- `evidence/` defines the optional companion profile and holds its illustrative
+  example. Read the local guidance in [evidence/AGENTS.md](evidence/AGENTS.md).
 - `publication.md` owns the citation metadata, the DOI discipline, and the
   reserve-first workflow.
 - `releases/` owns the per-version release packets — gate results, artifact
-  hashes, and tag names — one subdirectory per release.
+  hashes, and tag names.
 
 ## Rules
 
@@ -67,13 +71,16 @@ remains authoritative; the rules below add documentation-specific constraints.
 
 ## Verification
 
-Documentation claims are checked against the source they describe:
+Run the registry check and tests after the [development setup](development.md).
 
 ```bash
 uv run python scripts/check_registry.py
-uv run python scripts/check_set.py
 uv run pytest tests/ --cov=src --cov-branch --cov-report=term-missing
 ```
+
+Use the pinned integration procedure for the complete vocabulary reading.
+With an empty sibling directory, `check_set.py` reports `SET_PARTIAL` and
+exits with status 1. [Development guide](development.md)
 
 Read [README.md](README.md) for the document index,
 [`../src/line_set/AGENTS.md`](../src/line_set/AGENTS.md) before documenting a
