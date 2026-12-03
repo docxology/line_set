@@ -13,12 +13,12 @@ about to change it.
 - [Binding contract](binding_contract.md) for discovery, provenance, and record formats.
 - [Open work](TODO.md) and [changes by version](../CHANGELOG.md).
 
-- [admission/decision-20261108.md](admission/decision-20261108.md) — current
-  architectural admission of Copper and Iron, including the extension alternative.
-- [admission/README.md](admission/README.md) — historical no-addition decision,
-  dossier, hypothetical contrast cases, unexecuted protocol and owner requirements.
-- [evidence/README.md](evidence/README.md) — optional versioned evidence/replay
-  companion convention; no native exporter or evaluator in this package.
+- Architectural placement of Copper and Iron and the native extension
+  alternatives considered. [November 8 decision](admission/decision-20261108.md)
+- The October 21 no-addition decision, dossier, hypothetical cases, proposed
+  protocol and owner requirements. [Admission materials](admission/README.md)
+- The optional companion profile and its hypothetical example.
+  [Evidence and replay](evidence/README.md)
 
 - [claim_boundaries.md](claim_boundaries.md) — what a reading does and, at
   length, does not establish; the meaning of each status; the evidence classes.
