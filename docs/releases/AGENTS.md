@@ -7,6 +7,7 @@ them. Use the [publication guide](../publication.md) and
 and rendering.
 
 Preserve the original filenames, bytes, and reading scope of the
-[archived manuscript evidence](README.md#preserved-manuscript-evidence).
+[archived manuscript evidence](evidence/README.md). Follow the
+[evidence guidance](evidence/AGENTS.md) when adding navigation.
 Use the source receipts to identify the preserved sections and keep any new
 reading in its own edition record.
