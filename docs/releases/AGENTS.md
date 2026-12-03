@@ -1,5 +1,12 @@
-# `releases/` — agent notes
+# Maintain Line Set release records
 
-Release notes for line_set — one dated markdown file per released version (e.g. `v0.4.0.md`). Write a new file per release rather than editing history; keep claims consistent with the project's CITATION.cff and changelog.
+Link each new release packet from the [release index](README.md). Tie its
+verification claims to the release revision and the checks that produced
+them. Use the [publication guide](../publication.md) and
+[development guide](../development.md#rendering-the-manuscript) for citation
+and rendering.
 
-Regenerate via the canonical pipeline; see the project root [README.md](../../README.md) and [AGENTS.md](../../AGENTS.md).
+Preserve the original filenames, bytes, and reading scope of the
+[archived manuscript evidence](README.md#preserved-manuscript-evidence).
+Use the source receipts to identify the preserved sections and keep any new
+reading in its own edition record.
