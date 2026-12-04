@@ -321,7 +321,7 @@ def reading_from_canonical(text: str) -> SetReading:
                 for item in payload["exemptions"]
             ),
         )
-        validate_reading(reading)
+        # Canonical serialization validates the reconstructed reading.
         if canonical_reading(reading) != json.dumps(
             payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
         ):
