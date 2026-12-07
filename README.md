@@ -1,5 +1,7 @@
 # Line Set
 
+**Publication:** Line Set — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.24069475](https://doi.org/10.5281/zenodo.24069475) · [Cite this work](CITATION.cff)
+
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
 target comparisons. Separate packaging is an explicit architectural choice,
