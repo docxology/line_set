@@ -1,6 +1,6 @@
 # Conclusion {#sec:conclusion}
 
-The complete ten-producer pinned namespace measurement is `SET_LEGIBLE`: every declared vocabulary is readable and no unexempted name collision is found. Matching full/private and public checks pass, while substituting either view for the other is refused. Public disclosure withholds Violet, Copper, and Iron source identities after full admission and is not complete public source-pin proof. The original eight-line 0.6.1 measurement remains unchanged evidence about its own captures.
+The December 10, 2026 reading is `SET_LEGIBLE`. Every declared vocabulary was readable, and every observed shared name matched an exact exemption. The public record carries all ten producer revisions. The earlier 0.8.0 and eight-line 0.6.1 readings retain their original source disclosures.
 
 Whether the instruments overlap is still human work. Copper's finite-unit arithmetic and Iron's scenario-target comparisons differ from current label-coverage evaluators, but complete typed extensions could preserve those distinctions. Their separate packaging is an architectural decision, not a completed empirical admission result or proof of consumer need (see [the scholarship section](#sec:scholarship)).
 

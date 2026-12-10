@@ -47,7 +47,7 @@ repository boundaries for the external renderer.
 
 ```bash
 uv run python scripts/check_set.py --require-pinned --as-of YYYY-MM-DD
-uv run python scripts/record_reading.py --as-of YYYY-MM-DD --withhold-source violet_line --withhold-source copper_line --withhold-source iron_line --check
+uv run python scripts/record_reading.py --as-of YYYY-MM-DD --check
 ```
 
 Use the retained record's `reading.read_as_of` for both date arguments when
@@ -58,32 +58,17 @@ sources or incomplete discovery. It is a reproducible namespace lane, not an
 evaluation or certification of sibling behavior. The release packet records the
 exact tags, commits and gate results. See [binding_contract.md](binding_contract.md).
 
-The maintained record is an explicit `2.0-public` namespace view. The repeatable
-`--withhold-source LINE_ID` option removes that line's revision and module path
-only after the complete underlying reading passes the unchanged admission gates.
-Its `withheld_sources` list names the omissions, and its digest is recomputed
-from the projected reading. The public view does not pass `check_pinned_sources`;
-it is not a fully publicly reproducible source-pin proof or general deidentification.
-Review other metadata and diagnostic text separately before publication.
-The current public cutover must request all three PRIVATE producers explicitly:
-`violet_line`, `copper_line`, and `iron_line`. This is operator disclosure policy,
-not a reader whitelist or a relaxation of admission. A historical eight-line view
-uses its own retained withheld-source list and date when checked against its
-matching historical captures.
+The maintained reading uses the full canonical 2.0 format. Its
+[producer pin list](releases/evidence/producer-pins-v0.9.0.json) names all
+ten verified public captures. The earlier 0.8.0 record retains its own
+withheld-source list in the release evidence.
 
-Omitting the option retains the full `2.0` canonical format. Store that record
-in an authorized private location when any producer's source identity is private:
-
-```bash
-uv run python scripts/record_reading.py --as-of YYYY-MM-DD --out "$PRIVATE_READING_RECORD"
-uv run python scripts/record_reading.py --as-of YYYY-MM-DD --out "$PRIVATE_READING_RECORD" --check
-```
-
-Set `PRIVATE_READING_RECORD` to the operator's private evidence path. Public
-`--check` re-admits every source and compares the disclosed measurement with
-the same explicitly requested view. It cannot detect revision-only changes in
-withheld source identities; exact continuity belongs to the privately retained
-full record. Forgetting the option does not silently infer a public view.
+When an edition uses private producers, the recorder's explicit
+--withhold-source option omits the selected revisions and module paths only
+after full source admission. The resulting 2.0-public format compares the
+disclosed measurement. A revision-only change to a withheld source belongs
+to the separate continuity check against the retained full reading. Review
+diagnostic text and other fields before disclosure.
 
 ## What each command needs
 
@@ -103,11 +88,9 @@ those can be re-derived where the sibling packages are absent, which is most
 places the manuscript will be read.
 
 `scripts/record_reading.py` refuses incomplete, colliding, unpinned or
-metadata-incomplete readings, including incomplete discovery. The maintained
-public view is tested through reading replay, projected reading/declaration
-hashes, disclosed source correspondence and census arithmetic. Where the full
-underlying pinned sources are accessible, the same view is compared with a
-fresh admitted reading without changing its original producer metadata.
+metadata-incomplete readings, including incomplete discovery. The current public record is tested through replay, disclosure of source
+pins, and census arithmetic. The test suite compares it with a fresh
+reading when every pinned source is present.
 
 After a declaration or vocabulary change, preserve the previous record as
 historical evidence, take a new pinned reading with an explicit date, and
@@ -234,12 +217,11 @@ sharing artifacts.
 
 ## Assembling the omnibus
 
-The current complete volume contains Main plus ten instruments, eleven works;
-Witness remains outside it. Violet, Copper, and Iron require authorized PRIVATE
-source access. Assemble and render that complete volume only in independent
-private custody, never in a public repository/worktree sharing its object store.
-Public Main figures and ledgers must contain only reviewed public namespace
-metadata, not private module paths, source revisions, native receipts, or content.
+The December 10 Line Set reading uses ten public producer pins. The complete
+omnibus contains Main and the ten instruments. Its composition and receipts
+stay in their separate private custody. Use an independent checkout and
+object store for omnibus assembly. The public wrapper figures and ledgers
+use the reviewed public namespace metadata from the pinned reading.
 
 From a separate render clone of Line Set, run
 `uv run python scripts/build_omnibus.py --write`.
