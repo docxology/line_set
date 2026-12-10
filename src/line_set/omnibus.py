@@ -1475,8 +1475,8 @@ def front_matter(
         "",
         *rows,
         "",
-        "Versions are read from each work's own `docs/manuscript/config.yaml`, which "
-        "the set contract treats as authoritative. Registry sizes and digests are "
+        "Versions are read from each work's configured manuscript tree. "
+        "Registry sizes and digests are "
         "read from the installed packages by this volume's own reader; a work "
         "that could not be read reports no size and no digest rather than a "
         "placeholder. A volume section number counts the source sections in "
