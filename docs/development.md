@@ -217,12 +217,11 @@ sharing artifacts.
 
 ## Assembling the omnibus
 
-The current complete volume contains Main plus ten instruments, eleven works;
-Witness remains outside it. Violet, Copper, and Iron require authorized PRIVATE
-source access. Assemble and render that complete volume only in independent
-private custody, never in a public repository/worktree sharing its object store.
-Public Main figures and ledgers must contain only reviewed public namespace
-metadata, not private module paths, source revisions, native receipts, or content.
+The December 10 Line Set reading uses ten public producer pins. The complete
+omnibus contains Main and the ten instruments. Its composition and receipts
+stay in their separate private custody. Use an independent checkout and
+object store for omnibus assembly. The public wrapper figures and ledgers
+use the reviewed public namespace metadata from the pinned reading.
 
 From a separate render clone of Line Set, run
 `uv run python scripts/build_omnibus.py --write`.
