@@ -89,8 +89,8 @@ COVER_STROKE: dict[str, str] = {
     "iron": "#505b69",
 }
 
-#: Cover layout order, deliberately separate from the declaration's working order.
-#: An unknown color follows the known ones by working position.
+#: Palette order for readers that reproduce archived covers.
+#: Current covers follow the declaration's working order.
 COVER_ORDER: tuple[str, ...] = (
     "black",
     "golden",

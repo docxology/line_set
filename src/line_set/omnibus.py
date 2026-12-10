@@ -1157,6 +1157,31 @@ def _is_references_stub_file(path: Path) -> bool:
     )
 
 
+def _standalone_frontmatter(source_config: str) -> frozenset[str]:
+    """Read the wrapper's ordered, JSON-compatible paper.frontmatter list."""
+    paper = top_level_block(source_config, "paper")
+    if paper is None:
+        return frozenset()
+    for line in paper.splitlines():
+        declaration = _SCALAR_RE.match(line)
+        if declaration is None or declaration.group(1) != "frontmatter":
+            continue
+        try:
+            entries, _ = json.JSONDecoder().raw_decode(declaration.group(2).lstrip())
+        except ValueError as error:
+            raise OmnibusError(
+                "the wrapper's paper.frontmatter must be an inline list"
+            ) from error
+        if not isinstance(entries, list) or any(
+            not isinstance(name, str) for name in entries
+        ):
+            raise OmnibusError(
+                "the wrapper's paper.frontmatter must name Markdown files"
+            )
+        return frozenset(entries)
+    return frozenset()
+
+
 def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
     """Find one declared work's manuscript beside this project.
 
@@ -1186,10 +1211,19 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
         return SourcePaper(
             entry, root, None, (), (), None, None, (), None, "no manuscript directory"
         )
+    config_path = manuscript / "config.yaml"
+    source_config = (
+        config_path.read_text(encoding="utf-8") if config_path.is_file() else ""
+    )
+    frontmatter = (
+        _standalone_frontmatter(source_config)
+        if entry.id == WRAPPER_LINE.id
+        else frozenset()
+    )
     named = tuple(
         path
         for path in sorted(manuscript.glob("*.md"))
-        if path.name not in NON_SECTION_NAMES
+        if path.name not in NON_SECTION_NAMES and path.name not in frontmatter
     )
     if not named:
         return SourcePaper(
@@ -1210,7 +1244,6 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
         if path.stem.startswith("99_") and _is_references_stub_file(path)
     )
     sections = tuple(path for path in named if path not in references)
-    config_path = manuscript / "config.yaml"
     embedded: set[Path] = set()
     for path in sections:
         for target in collect_embeds(path.read_text(encoding="utf-8")):
@@ -1218,8 +1251,8 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
             if basename is not None:
                 embedded.add(root / "output" / "figures" / basename)
     cover_image: Path | None = None
-    if config_path.is_file():
-        cover_text = paper_cover_block(config_path.read_text(encoding="utf-8"))
+    if source_config:
+        cover_text = paper_cover_block(source_config)
         if cover_text is not None:
             m = re.search(r"^    image:\s*(.*)$", cover_text, flags=re.MULTILINE)
             if m:
@@ -1230,7 +1263,14 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
                     root / "output" / raw_img,
                 ):
                     if candidate.is_file():
-                        cover_image = candidate
+                        raster = candidate.with_suffix(".png")
+                        cover_image = (
+                            raster
+                            if frontmatter
+                            and candidate.suffix == ".svg"
+                            and raster.is_file()
+                            else candidate
+                        )
                         break
     return SourcePaper(
         entry=entry,
@@ -1599,6 +1639,8 @@ def volume_config(
     subtitle: str,
     version: str,
     date: str | None,
+    *,
+    cover_image: Path | None = None,
 ) -> str:
     """Generate the injected manuscript configuration for the volume.
 
@@ -1633,6 +1675,17 @@ def volume_config(
     blocks.append("")
     cover_block = paper_cover_block(source_config)
     if cover_block is not None:
+        if cover_image is not None and cover_image.suffix == ".png":
+            match = re.search(r"^    image:\s*(.*)$", cover_block, flags=re.MULTILINE)
+            if match is not None:
+                configured = Path(_yaml_scalar(match.group(1)))
+                if configured.suffix == ".svg":
+                    raster = _yaml_quote(configured.with_suffix(".png").as_posix())
+                    cover_block = (
+                        cover_block[: match.start(1)]
+                        + raster
+                        + cover_block[match.end(1) :]
+                    )
         blocks.append(cover_block)
     for key in (
         "authors",
@@ -2107,6 +2160,7 @@ def assemble(
         subtitle=volume_subtitle(placements),
         version=carrier.config.version,
         date=carrier.config.date,
+        cover_image=carrier.cover_image,
     )
     reference_rows = [
         {

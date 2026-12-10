@@ -31,6 +31,7 @@ from ...probes import exemption_probes
 from ...reader import READER_STAGES, STATUS_PRECEDENCE
 from ..canvas import plural
 from .application import self_application
+from .atlas import PinnedEvidence, atlas_evidence, atlas_reader, atlas_roster
 from .cover import cover_svg
 from .declaration import set_compass, two_orders
 from .exemption import exemption_gate
@@ -48,6 +49,7 @@ class FigurePlate:
     caption: str
     alt: str
     source: str
+    svg_primary: bool = False
 
 
 def _legible_count(reading: SetReading) -> int:
@@ -68,6 +70,8 @@ def figure_plates(
     reading: SetReading,
     wrapper: LineEntry,
     self_reading: SetReading,
+    *,
+    pinned_evidence: PinnedEvidence | None = None,
 ) -> tuple[FigurePlate, ...]:
     """Build the plate list for one declaration and the two readings of it.
 
@@ -99,6 +103,33 @@ def figure_plates(
     exemptions = tuple(sorted(entry.token for entry in shared))
 
     return (
+        FigurePlate(
+            "atlas_roster",
+            partial(atlas_roster, lines, wrapper),
+            "fig:atlas-roster",
+            "Each instrument's declared job in working order, with the wrapper's role shown separately.",
+            "Two columns pair labeled instruments and distinct markers with their declared jobs.",
+            "line_set.registry.LINE_SET and WRAPPER_LINE",
+            svg_primary=True,
+        ),
+        FigurePlate(
+            "atlas_reader",
+            partial(atlas_reader, READER_STAGES, STATUS_PRECEDENCE),
+            "fig:atlas-reader",
+            "The reader's executed stages and the precedence in which it selects a status.",
+            "Numbered stages and exit conditions are shown side by side.",
+            "line_set.reader.READER_STAGES and STATUS_PRECEDENCE",
+            svg_primary=True,
+        ),
+        FigurePlate(
+            "atlas_evidence",
+            partial(atlas_evidence, lines, pinned_evidence),
+            "fig:atlas-evidence",
+            "The held public reading's census and per-line counts of distinct published names.",
+            "Four census totals, per-line versions and name counts, and exact exemption and collision totals.",
+            "docs/manuscript/reading_record.json",
+            svg_primary=True,
+        ),
         FigurePlate(
             "set_compass",
             partial(set_compass, lines, wrapper),
@@ -305,18 +336,12 @@ def figure_plates(
             "line_set_cover",
             partial(cover_svg, lines),
             "fig:cover-plate",
-            "The set's cover: one short stroke per declared line, each in "
-            "the color its own book draws it and named beneath, held in one "
-            "dotted register with one longer neutral stroke beneath them. "
-            "The strokes stand for instruments that stay separate; the "
-            "register and the reader are this volume's claim to hold them "
-            "together without merging them. The plate states the set's "
-            "composition, not that any line works.",
-            "A row of evenly spaced short horizontal strokes, one per "
-            "declared line color and named beneath, inside a light dotted "
-            "rectangle, with one longer thin neutral stroke spanning the row "
-            "beneath the rectangle.",
+            "The cover lays out declared instruments in working order. Each has "
+            "a separate named channel.",
+            "A navy register shows a labeled color stroke and a distinct marker "
+            "for each instrument above the shared reader rule.",
             "line_set.registry.LINE_SET via figure_plates()",
+            svg_primary=True,
         ),
     )
 

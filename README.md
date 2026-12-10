@@ -116,7 +116,10 @@ manuscript embed size, not only in canvas units.
 
 | Figure | What it shows |
 | --- | --- |
-| `line_set_cover` | Named color bands in a presentation layout, not a second working order or an additional instrument. |
+| `line_set_cover` | Separate, labeled instrument channels in declaration working order. |
+| `atlas_roster` | The declared jobs, followed by the wrapper's separate role. |
+| `atlas_reader` | The reader stages and the ordered conditions for its four outcomes. |
+| `atlas_evidence` | The held public census, with per-line versions, distinct-name counts, and exact exemption and collision counts. |
 | `set_compass` | Each declared line with its question, its job, and what it must not become. Derived from the declaration, so it re-renders correctly when a color is appended. |
 | `two_orders` | Working order against opus order as two columns with crossing connectors — the divergence is deliberate, and citrinitas is deliberately not collapsed into rubedo. |
 | `vocabulary_matrix` | Tokens against lines, from a live reading. Collisions marked, with the exempted cell distinguished from an unexempted one by shape *and* label, never by color alone. |
