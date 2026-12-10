@@ -20,12 +20,17 @@ from ..canvas import (
     close_canvas,
     escape_text,
     exact_lines,
+    glyph,
     line,
     open_canvas,
     rect,
     text,
 )
-from ..palette import COVER_ORDER, INK, MUTED, RULE, cover_stroke
+from ..palette import cover_stroke, shape_for
+from .atlas import ATLAS_INK, ATLAS_PAPER, ATLAS_SERIF
+
+_COVER_RULE = "#6B7C89"
+_COVER_MUTED = "#C0CDD3"
 
 #: The cover canvas. Wider than the plate design width on purpose: this is the
 #: title-page plate, and it matches the proportions the sibling covers use.
@@ -33,15 +38,17 @@ WIDTH = 1800
 HEIGHT = 1100
 
 #: The white stroke is invisible on paper by itself, so it is drawn over a
-_WHITE_UNDER_WIDTH = 12.0
+_WHITE_UNDER_WIDTH = 24.0
+_STROKE_WIDTH = 15.0
 
 #: Maximum stroke length; actual strokes reserve a gap inside their slot.
-_STROKE_LENGTH = 110.0
-_SLOT_GAP = 24.0
+_STROKE_LENGTH = 170.0
+_SLOT_GAP = 40.0
 _REGISTER_LEFT = 230.0
 _REGISTER_SPAN = 1340.0
-_LABEL_SIZE = 30
-_MAX_COLUMNS = 10
+_LABEL_SIZE = 36
+_LABEL_STEP = 44
+_MAX_COLUMNS = 5
 
 #: Register rows grow with the declaration; the reader follows the last row.
 _REGISTER_TOP = 390.0
@@ -79,6 +86,18 @@ def _stroke(
     parts = [f'<g data-cover-color="{escape_text(entry.color)}">']
     length = min(_STROKE_LENGTH, slot_width - _SLOT_GAP)
     stroke = cover_stroke(entry.color)
+    parts.append(
+        rect(
+            center - length / 2 - 9,
+            stroke_y - 20,
+            length + 18,
+            40,
+            ATLAS_PAPER,
+            "none",
+            0,
+            rx=19,
+        )
+    )
     if entry.color == "white":
         parts.append(
             line(
@@ -86,48 +105,46 @@ def _stroke(
                 stroke_y,
                 center + length / 2,
                 stroke_y,
-                INK,
+                ATLAS_INK,
                 _WHITE_UNDER_WIDTH,
             )
         )
     parts.append(
-        line(center - length / 2, stroke_y, center + length / 2, stroke_y, stroke, 6.0)
+        line(
+            center - length / 2,
+            stroke_y,
+            center + length / 2,
+            stroke_y,
+            stroke,
+            _STROKE_WIDTH,
+        )
     )
-    label_rows = exact_lines(entry.color, slot_width - _SLOT_GAP, _LABEL_SIZE)
+    parts.append(
+        glyph(
+            shape_for(entry.working_position),
+            center,
+            stroke_y - 52,
+            14,
+            ATLAS_PAPER,
+            ATLAS_PAPER,
+            1.5,
+        )
+    )
+    label_rows = exact_lines(entry.color.title(), slot_width - _SLOT_GAP, _LABEL_SIZE)
     for index, label in enumerate(label_rows):
         parts.append(
             text(
                 center,
-                stroke_y + 70 + index * 36,
+                stroke_y + 81 + index * _LABEL_STEP,
                 label,
                 _LABEL_SIZE,
-                MUTED,
+                _COVER_MUTED,
                 "700",
                 "middle",
             )
         )
     parts.append("</g>")
-    return parts, stroke_y + 70 + 36 * len(label_rows)
-
-
-def _display_order(entries: tuple[LineEntry, ...]) -> tuple[LineEntry, ...]:
-    """The strokes in the cover's canonical color sequence.
-
-    Known colors take their :data:`palette.COVER_ORDER` place; a color the
-    sequence does not know follows them, by working position, so an appended
-    color still draws in a stable place without an edit here.
-    """
-    return tuple(
-        sorted(
-            entries,
-            key=lambda entry: (
-                COVER_ORDER.index(entry.color)
-                if entry.color in COVER_ORDER
-                else len(COVER_ORDER),
-                entry.working_position,
-            ),
-        )
-    )
+    return parts, stroke_y + 81 + _LABEL_STEP * len(label_rows)
 
 
 def cover_svg(entries: tuple[LineEntry, ...]) -> str:
@@ -137,7 +154,7 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
     fragments. Oversized names wrap losslessly; the canvas grows vertically,
     never by shrinking a label. Physical page legibility is measured separately.
     """
-    ordered = _display_order(entries)
+    ordered = sorted(entries, key=lambda entry: entry.working_position)
     label_width = max((len(entry.color) for entry in ordered), default=1) * _LABEL_SIZE
     columns = max(
         1,
@@ -147,12 +164,17 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
             int(_REGISTER_SPAN / (label_width + _SLOT_GAP)),
         ),
     )
-    step = _REGISTER_SPAN / columns
+    # Distribute the real entries across rows of nearly equal length.
+    rows = max(1, (len(ordered) + columns - 1) // columns)
+    entries_per_row, extras = divmod(len(ordered), rows)
     parts: list[str] = []
     cursor = _REGISTER_TOP
-    for start in range(0, len(ordered), columns):
+    start = 0
+    for row in range(rows if ordered else 0):
+        size = entries_per_row + (row < extras)
+        step = _REGISTER_SPAN / size
         bottom = cursor
-        for index, entry in enumerate(ordered[start : start + columns]):
+        for index, entry in enumerate(ordered[start : start + size]):
             strokes, label_bottom = _stroke(
                 entry,
                 _REGISTER_LEFT + (index + 0.5) * step,
@@ -161,19 +183,23 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
             )
             parts.extend(strokes)
             bottom = max(bottom, label_bottom)
-        cursor = bottom + 80
+        cursor = bottom + 76
+        start += size
     reader_y = max(790.0, cursor + 40)
     height = max(HEIGHT, int(reader_y + 310))
-    body = open_canvas(WIDTH, height)
-    body.append(rect(60, 60, WIDTH - 120, height - 120, "none", INK, 2.5))
-    body.append(text(120, 168, "THE LINE SET", 44, INK, "700"))
+    body = open_canvas(WIDTH, height, background=ATLAS_INK)
+    body.append(rect(60, 60, WIDTH - 120, height - 120, "none", _COVER_RULE, 2))
+    body.append(text(120, 155, "THE LINE SET", 32, _COVER_MUTED, "700"))
+    body.append(
+        text(120, 244, "Independent instruments", 76, ATLAS_PAPER, family=ATLAS_SERIF)
+    )
     body.append(
         text(
             WIDTH - 100,
             height - 110,
             f"A READER FOR {_number_word(len(ordered))} INSTRUMENTS",
             30,
-            MUTED,
+            _COVER_MUTED,
             "400",
             "end",
         )
@@ -185,7 +211,7 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
                 HEIGHT / 2,
                 "the set declares no lines to hold",
                 30,
-                MUTED,
+                _COVER_MUTED,
                 "400",
                 "middle",
             )
@@ -195,13 +221,12 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
     body.append(
         rect(
             _REGISTER_LEFT - 80,
-            _REGISTER_TOP - 130,
+            _REGISTER_TOP - 90,
             _REGISTER_SPAN + 160,
-            cursor - _REGISTER_TOP + 130,
+            cursor - _REGISTER_TOP + 90,
             "none",
-            RULE,
-            2.5,
-            dash="2 8",
+            _COVER_RULE,
+            1.6,
         )
     )
     body.extend(parts)
@@ -211,7 +236,7 @@ def cover_svg(entries: tuple[LineEntry, ...]) -> str:
             reader_y,
             _REGISTER_LEFT + _REGISTER_SPAN + 110,
             reader_y,
-            MUTED,
+            _COVER_MUTED,
             3.0,
         )
     )

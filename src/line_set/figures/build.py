@@ -35,13 +35,21 @@ from datetime import date
 from pathlib import Path
 
 from ..binding import PackageResolver, sibling_path_resolver
-from ..models import LineEntry, SetReading, SharedToken
+from ..invariants import check_pinned_sources
+from ..models import LineEntry, SetReading, SetStatus, SharedToken
+from ..recording import SCHEMA_VERSION
 from ..reader import read_set
 from ..registry import LINE_SET, SHARED_TOKENS, WRAPPER_LINE
-from ..serialization import canonical_registry, registry_digest
+from ..serialization import (
+    canonical_registry,
+    reading_digest,
+    reading_from_canonical,
+    registry_digest,
+)
 from ..version import SET_VERSION, __version__
 from .palette import verify_coverage
 from .plates import FigurePlate, figure_plates
+from .plates.atlas import PinnedEvidence
 
 #: The rasterizer this build shells out to, unless the environment names another.
 RSVG_CONVERT = "rsvg-convert"
@@ -172,6 +180,56 @@ def _check_output_paths(root: Path, names: tuple[str, ...]) -> Path:
     return figures
 
 
+def _pinned_evidence(
+    root: Path, lines: tuple[LineEntry, ...], set_digest: str
+) -> PinnedEvidence | None:
+    """Admit the held manuscript reading for the frontmatter evidence plate."""
+    path = root / "docs" / "manuscript" / "reading_record.json"
+    if not path.is_file():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record["schema_version"] != SCHEMA_VERSION or record["set_digest"] != set_digest:
+        return None
+    reading = reading_from_canonical(json.dumps(record["reading"]))
+    if (
+        reading.set_digest != set_digest
+        or reading_digest(reading) != record["reading_digest"]
+    ):
+        raise ValueError("the pinned reading disagrees with its recorded identities")
+    if (
+        reading.status is not SetStatus.SET_LEGIBLE
+        or not check_pinned_sources(reading).passed
+        or {row.line_id for row in reading.observations}
+        != {entry.id for entry in lines}
+    ):
+        raise ValueError(
+            "the frontmatter evidence requires the complete pinned reading"
+        )
+    census = record["vocabulary_census"]
+    enum_classes = census["enum_classes"]
+    declared_members = census["declared_members"]
+    if (
+        type(enum_classes) is not int
+        or type(declared_members) is not int
+        or enum_classes <= 0
+        or declared_members < sum(len(row.tokens) for row in reading.observations)
+    ):
+        raise ValueError("the pinned reading contains invalid enum census totals")
+    by_line = census["per_line"]
+    if set(by_line) != {row.line_id for row in reading.observations} or (
+        enum_classes != sum(row["enum_classes"] for row in by_line.values())
+        or declared_members != sum(row["declared_members"] for row in by_line.values())
+        or any(
+            by_line[row.line_id]["distinct_names"] != len(row.tokens)
+            for row in reading.observations
+        )
+    ):
+        raise ValueError(
+            "the pinned reading's census totals disagree with its line observations"
+        )
+    return PinnedEvidence(reading, enum_classes, declared_members)
+
+
 def build_figures(
     project_root: Path | None = None,
     *,
@@ -196,11 +254,17 @@ def build_figures(
     # inside the plate keeps every plate free of import side effects and keeps
     # the two readings pinned to one review date.
     self_reading = read_set((*lines, wrapper), shared, resolver=resolver, as_of=as_of)
+    root = PROJECT_ROOT if project_root is None else Path(project_root)
+    source_digest = registry_digest(lines, shared)
     plates: tuple[FigurePlate, ...] = figure_plates(
-        lines, shared, reading, wrapper, self_reading
+        lines,
+        shared,
+        reading,
+        wrapper,
+        self_reading,
+        pinned_evidence=_pinned_evidence(root, lines, source_digest),
     )
 
-    root = PROJECT_ROOT if project_root is None else Path(project_root)
     names = tuple(
         f"{plate.name}.{suffix}" for plate in plates for suffix in ("svg", "png")
     ) + ("set_registry.json", "figure_registry.json")
@@ -209,7 +273,6 @@ def build_figures(
 
     produced: list[Path] = []
     metadata: list[dict[str, str]] = []
-    source_digest = registry_digest(lines, shared)
     for plate in plates:
         svg_path = figure_dir / f"{plate.name}.svg"
         png_path = figure_dir / f"{plate.name}.png"
@@ -219,12 +282,16 @@ def build_figures(
         metadata.append(
             {
                 "label": plate.label,
-                "filename": png_path.name,
+                "filename": svg_path.name if plate.svg_primary else png_path.name,
                 "caption": plate.caption,
                 "alt_text": plate.alt,
                 "source": plate.source,
                 "generated_by": BUILD_PROVENANCE,
-                "format": "PNG rasterized from deterministic SVG",
+                "format": (
+                    "Deterministic SVG"
+                    if plate.svg_primary
+                    else "PNG rasterized from deterministic SVG"
+                ),
                 "source_digest": source_digest,
             }
         )

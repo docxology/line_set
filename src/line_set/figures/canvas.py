@@ -135,6 +135,8 @@ def text(
     fill: str = INK,
     weight: str = "400",
     anchor: str = "start",
+    *,
+    family: str = "Arial, sans-serif",
 ) -> str:
     """Return one text run, refusing any size below the legibility floor."""
     if size < MIN_TEXT_UNITS:
@@ -143,7 +145,7 @@ def text(
             f"MIN_TEXT_UNITS={MIN_TEXT_UNITS} (value: {value!r})"
         )
     return (
-        f'<text x="{_n(x)}" y="{_n(y)}" font-family="Arial, sans-serif" '
+        f'<text x="{_n(x)}" y="{_n(y)}" font-family="{escape_text(family)}" '
         f'font-size="{size}px" font-weight="{weight}" fill="{fill}" '
         f'text-anchor="{anchor}">{escape_text(value)}</text>'
     )
@@ -261,12 +263,12 @@ def hatch_defs(pattern_id: str, stroke: str) -> str:
     )
 
 
-def open_canvas(width: int, height: int) -> list[str]:
-    """Open a plate canvas on the shared paper ground."""
+def open_canvas(width: int, height: int, *, background: str = PAPER) -> list[str]:
+    """Open a plate canvas on the chosen paper ground."""
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
         f'height="{height}" viewBox="0 0 {width} {height}">',
-        f'<rect width="{width}" height="{height}" fill="{PAPER}"/>',
+        f'<rect width="{width}" height="{height}" fill="{background}"/>',
     ]
 
 

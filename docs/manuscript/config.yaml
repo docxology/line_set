@@ -7,9 +7,10 @@ paper:
   version: "0.9.0"
   date: "2026-12-10"
   description: "A thin wrapper that declares the line set, reads available sibling vocabularies, and reports unexempted collisions in published enum member names."
+  frontmatter: ["00a_atlas_roster.md", "00b_atlas_reader.md", "00c_atlas_evidence.md"]
   cover:
-    image: "../../output/figures/line_set_cover.png"
-    alt: "Cover art for The Line Set: separated line bands held apart over a shared dark field"
+    image: "../../output/figures/line_set_cover.svg"
+    alt: "The Line Set's declared instruments, each named and marked along its own colored channel over a shared reader rule."
 
 authors:
   - name: "Daniel Ari Friedman"
