@@ -1,0 +1,102 @@
+{
+  "reading_date": "2026-12-10",
+  "line_set_version": "0.9.0",
+  "producers": [
+    {
+      "line_id": "black_line",
+      "version": "0.6.2",
+      "revision": "b43e4e799cd959ea43503bb2cab4ec9422cf582d",
+      "tree": "755d08d146b25a4d1bbc810fff129ea1629fe32e",
+      "wheel_sha256": "56ccf78e3fc7a5cc9ce1c390410bfd15cc6b415cccffb974d53195505611bbe8",
+      "source_url": "https://github.com/docxology/black_line/commit/b43e4e799cd959ea43503bb2cab4ec9422cf582d",
+      "source_archive_sha256": "8e3f071ca9856b4cfcc708fca293c2cde75dcdf175104d8bf9c4257f612e1d40"
+    },
+    {
+      "line_id": "blue_line",
+      "version": "0.3.2",
+      "revision": "0b4b51bfaf32edc68eeb69e754383e29eb442479",
+      "tree": "74dbfa834a67bbbdf1ddcdf0c9b658ea716c19d2",
+      "wheel_sha256": "769c4e2ecb338912fb7c7328959eade86aa7992a936b3ba68a109f3eb961440f",
+      "source_url": "https://github.com/docxology/blue_line/commit/0b4b51bfaf32edc68eeb69e754383e29eb442479",
+      "source_archive_sha256": "f143468f7a39d34d6bc3f243d91f58052f768fa84c15581bd69e72f1d4c12707"
+    },
+    {
+      "line_id": "copper_line",
+      "version": "0.3.0",
+      "revision": "760d3ad3defceada85ba4e98f99a86b019ed9c3f",
+      "tree": "4019e33c230654a83859a40f052bc8fc52174888",
+      "wheel_sha256": "59e673f7bef4d64ffb4ef40c2b9c33727af26b9dd94ba48ccd7b0bf87ae03435",
+      "source_url": "https://github.com/docxology/copper_line/tree/760d3ad3defceada85ba4e98f99a86b019ed9c3f",
+      "source_archive_sha256": "688dfe73b1de0e995cbe3a63b772da468dc4bc7d7513bc479395d79e74bf3b33",
+      "release_url": "https://github.com/docxology/copper_line/releases/tag/v0.3.0",
+      "version_doi": "10.5281/zenodo.25069691"
+    },
+    {
+      "line_id": "golden_line",
+      "version": "0.7.0",
+      "revision": "09235bb2f2e8c92ca65ae975d9cb9a6ca5139dde",
+      "tree": "5d30a151df72ef535b327f0c9b45e663f8787c57",
+      "wheel_sha256": "4952ae643e264d5487bd43552c5694b2fad77145dca34d0c0bc800449c1d8bcc",
+      "source_url": "https://github.com/docxology/golden_line/commit/09235bb2f2e8c92ca65ae975d9cb9a6ca5139dde",
+      "source_archive_sha256": "0155579131ef43f1811774a9369a41bfc1564142569a00d2097d6d0689761753"
+    },
+    {
+      "line_id": "green_line",
+      "version": "0.5.0",
+      "revision": "70c7a41d7d98e2fb68c07230ddc79dd6ca5832f0",
+      "tree": "39ed7bc2080545447ba8c772f57cb7d315537299",
+      "wheel_sha256": "b941b4edc3bbee9f53803bc072ad31437a918b1987efa6cae783daf70b527066",
+      "source_url": "https://github.com/docxology/green_line/commit/70c7a41d7d98e2fb68c07230ddc79dd6ca5832f0",
+      "source_archive_sha256": "d6e3158f86da03e55f2775d1c29ebf0901485df25e7f1791964994d4537d6945"
+    },
+    {
+      "line_id": "iron_line",
+      "version": "0.2.1",
+      "revision": "2bebc84a924c2c759c65e9b3a7502cae77b20b7d",
+      "tree": "36c902de2913ee211a0f5c41184b66e4d097ac0c",
+      "wheel_sha256": "7a4179bf8eec03d1ec311b7c9a123074e83948b780fda418e4565e9d60103ebf",
+      "source_url": "https://github.com/docxology/iron_line/tree/2bebc84a924c2c759c65e9b3a7502cae77b20b7d",
+      "source_archive_sha256": "24ae2530227a1f30781c6183e73e14bf53f4176bb9682f1e791182824b305b71",
+      "release_url": "https://github.com/docxology/iron_line/releases/tag/v0.2.1",
+      "version_doi": "10.5281/zenodo.25069693"
+    },
+    {
+      "line_id": "red_line",
+      "version": "0.5.2",
+      "revision": "415c0fb377dfd2c3513080786be8119d86be9f10",
+      "tree": "6ab78d7429ec8ba3518c638844dac0ca4f4d2b7a",
+      "wheel_sha256": "6323aa2fb6124bdf2f607e038e6278e6381c3381c253fbc4dd752a3874ddd1d4",
+      "source_url": "https://github.com/docxology/red_line/commit/415c0fb377dfd2c3513080786be8119d86be9f10",
+      "source_archive_sha256": "bca16209572dea5a6242028cb7f8860ed49f063a019ef099ba665eb9bc6768a2"
+    },
+    {
+      "line_id": "silver_line",
+      "version": "0.5.0",
+      "revision": "a23a0e8d2a6ffbaf67489006d228cb9a0c0750bf",
+      "tree": "f21dd43f5a79a296785d66816b4168e4046fcc6d",
+      "wheel_sha256": "68aa6b1cbcabc555309284e788519f2cd0de3d0af500ea2a6a84fc041aabc31b",
+      "source_url": "https://github.com/docxology/silver_line/commit/a23a0e8d2a6ffbaf67489006d228cb9a0c0750bf",
+      "source_archive_sha256": "c1fe23bd4b06a0a668fa6b0e543ca23bb9c91207df64e0c8352912568adbd674"
+    },
+    {
+      "line_id": "violet_line",
+      "version": "0.5.0",
+      "revision": "2fe265d7caf51ff49f759b4c46bd02c24d35d403",
+      "tree": "e45709f74a2493bd41a65e77ae2c52ddc8bef182",
+      "wheel_sha256": "dae14e40b41a57fc4daa6080409bbea5488bb8aba3669d313e72ac5759aac665",
+      "source_url": "https://github.com/docxology/violet_line_public/tree/2fe265d7caf51ff49f759b4c46bd02c24d35d403",
+      "source_archive_sha256": "353199c7eb4a99fdf5f8939b97bcd8ef8f39148e8ecf0a97218465050d31f316",
+      "release_url": "https://github.com/docxology/violet_line_public/releases/tag/v0.5.0",
+      "version_doi": "10.5281/zenodo.25069476"
+    },
+    {
+      "line_id": "white_line",
+      "version": "0.9.2",
+      "revision": "13057c5a3727fced525252a43753e77d2dbcdb74",
+      "tree": "407043f82876981b263bd2b716a87b940213a475",
+      "wheel_sha256": "acecb517aa97cf85ac2d2a011ac1b177bd8fc234d5d61bd2ead22768429adde5",
+      "source_url": "https://github.com/docxology/white_line/commit/13057c5a3727fced525252a43753e77d2dbcdb74",
+      "source_archive_sha256": "7d887d77a7423c668ec9eae0f0d6a81a5de7f7181e071c7fe3a6bdd081e1449d"
+    }
+  ]
+}

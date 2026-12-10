@@ -18,7 +18,7 @@ Section order:
 | [`02a_formalism.md`](02a_formalism.md) | The records, the matcher, the reading, the precedence rule, and the self-application, stated as definitions and propositions |
 | [`02b_scholarship.md`](02b_scholarship.md) | Modularity, boundary objects, and the hazard of the index |
 | [`03_extensibility.md`](03_extensibility.md) | Historical executed extension example and current admission boundary |
-| [`04_examples.md`](04_examples.md) | Dated ten-line 0.8.0 measurement and its public view, with links to earlier records |
+| [`04_examples.md`](04_examples.md) | Dated ten-line 0.9.0 reading from public source pins, with links to earlier records |
 | [`05_limits.md`](05_limits.md) | What the reader cannot see |
 | [`06_conclusion.md`](06_conclusion.md) | What the project earns |
 | [`99_references.md`](99_references.md) | Bibliography anchor |

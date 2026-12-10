@@ -4,8 +4,8 @@
 paper:
   title: "The Line Set: Holding Instruments Apart"
   subtitle: "A Declaration, a Reader, and a Non-Overlap Contract for a Growing Set of Small Instruments"
-  version: "0.8.0"
-  date: "2026-11-09"
+  version: "0.9.0"
+  date: "2026-12-10"
   description: "A thin wrapper that declares the line set, reads available sibling vocabularies, and reports unexempted collisions in published enum member names."
   cover:
     image: "../../output/figures/line_set_cover.png"
@@ -19,9 +19,9 @@ authors:
     corresponding: true
 
 publication:
-  doi_status: "Source edition 0.8.0 cited by repository; archived identifier is the public 0.7.0 source ZIP only, not this standalone wrapper paper or the PRIVATE omnibus"
-  archived_version: "0.7.0"
-  archived_version_doi: "10.5281/zenodo.24069475"
+  doi_status: "Cite the standalone 0.9.0 wrapper by repository and revision. The 0.8.0 DOI identifies the archived source ZIP."
+  archived_version: "0.8.0"
+  archived_version_doi: "10.5281/zenodo.24124421"
   github_repository: "docxology/line_set"
   repository_url: "https://github.com/docxology/line_set"
 
