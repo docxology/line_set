@@ -61,10 +61,9 @@ own repositories: [red_line](https://github.com/docxology/red_line),
 [golden_line](https://github.com/docxology/golden_line),
 [white_line](https://github.com/docxology/white_line),
 [silver_line](https://github.com/docxology/silver_line),
-[violet_line](https://github.com/docxology/violet_line) (PRIVATE),
+[violet_line](https://github.com/docxology/violet_line_public),
 [blue_line](https://github.com/docxology/blue_line),
 [green_line](https://github.com/docxology/green_line),
-[copper_line](https://github.com/docxology/copper_line) (PRIVATE), and
-[iron_line](https://github.com/docxology/iron_line) (PRIVATE). Private repository
-references require authorized source access. Current questions and nonclaims are
-declared in the registry, not inferred from repository accessibility.
+[copper_line](https://github.com/docxology/copper_line), and
+[iron_line](https://github.com/docxology/iron_line). The registry supplies the
+current questions and nonclaims.
