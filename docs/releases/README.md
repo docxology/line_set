@@ -1,6 +1,7 @@
 # Line Set release records
 
-Current source edition: [0.9.0](v0.9.0.md), with [change notes](../../CHANGELOG.md).
+Current source edition [0.9.1](v0.9.1.md) adds the vector opening atlas.
+See the [change notes](../../CHANGELOG.md) and the [0.9.0 reading edition](v0.9.0.md).
 The earlier 0.8.0 release includes a tagged source ZIP archived on Zenodo.
 [GitHub v0.8.0 release](https://github.com/docxology/line_set/releases/tag/v0.8.0) ·
 [Zenodo source archive](https://doi.org/10.5281/zenodo.24124421)

@@ -1,6 +1,6 @@
 # Line Set
 
-**Source edition 0.9.0** · [Cite this work](CITATION.cff) · [Earlier 0.8.0 source archive](https://doi.org/10.5281/zenodo.24124421)
+**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
@@ -12,7 +12,7 @@ no-addition decisions and eight-line evidence. The optional
 [evidence/replay profile](docs/evidence/README.md) remains a companion convention;
 this package executes no native replay.
 
-The [0.9.0 release record](docs/releases/v0.9.0.md) documents the current public producer pins.
+The [0.9.1 release record](docs/releases/v0.9.1.md) describes the opening atlas. The [0.9.0 release record](docs/releases/v0.9.0.md) documents the ten public producer pins that supply its evidence.
 The [release index](docs/releases/README.md) links earlier readings and their publication evidence.
 
 Line Set is the bookkeeping work in the line set, and it is not an instrument. It

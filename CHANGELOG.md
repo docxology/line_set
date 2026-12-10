@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 (2026-12-10)
+
+- Generate an SVG cover and three opening plates from the declared instruments,
+  the reader’s stage definitions, and the pinned ten-producer reading.
+- Keep the three opening plates ahead of the standalone table of contents.
+  Preserve the existing book composition path for the omnibus.
+
 ## 0.9.0 (2026-12-10)
 
 - Record the ten-line reading from public producer pins, including the
