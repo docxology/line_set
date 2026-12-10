@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Cite source version 0.9.0 by repository and revision. The Collected Volume is the software source title. References identify the earlier source archives and the instrument publications."
+message: "Cite source version 0.9.1 by repository and revision. The Collected Volume is the software source title. References identify the earlier source archives and the instrument publications."
 type: software
 title: "The Line Set: The Collected Volume"
-version: "0.9.0"
+version: "0.9.1"
 date-released: "2026-12-10"
 authors:
   - family-names: "Friedman"
@@ -35,6 +35,14 @@ abstract: >-
   aggregate; a legible reading says only that no unexempted published-name
   collision was found.
 references:
+  - type: software
+    title: "The Line Set: The Collected Volume"
+    version: "0.9.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    doi: "10.5281/zenodo.25071244"
+    notes: "The public source ZIP from tag v0.9.0 with the ten-producer reading."
   - type: software
     title: "The Line Set: The Collected Volume"
     version: "0.8.0"

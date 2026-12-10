@@ -4,17 +4,17 @@
 
 Cite an inspected source checkout by repository, declared version, and full
 commit SHA. For a checkout of `main`, use `git rev-parse HEAD` to obtain the
-exact revision and substitute it in this 0.9.0 example.
+exact revision and substitute it in this 0.9.1 example.
 
 > Friedman, D. A. (2026). *The Line Set: The Collected Volume* (source
-> version 0.9.0, commit `<checkout-sha>`) [Software source].
+> version 0.9.1, commit `<checkout-sha>`) [Software source].
 > <https://github.com/docxology/line_set>.
 
 ```bibtex
 @software{friedman_line_set_source_2026,
   author  = {Friedman, Daniel Ari},
   title   = {The Line Set: The Collected Volume},
-  version = {0.9.0},
+  version = {0.9.1},
   year    = {2026},
   url     = {https://github.com/docxology/line_set},
   note    = {Software source at Git commit <checkout-sha>}
@@ -25,20 +25,21 @@ The owner-chosen **Collected Volume** display title is retained. It labels
 this software-source citation, not evidence of a public compiled-volume
 deposit. Three objects remain separate:
 
-- The public Main software source archive. Zenodo published the single source
-  ZIP from the **v0.8.0** tag on November 11, 2026.
-  [Version DOI 10.5281/zenodo.24124421](https://doi.org/10.5281/zenodo.24124421) ·
-  [GitHub v0.8.0 release](https://github.com/docxology/line_set/releases/tag/v0.8.0)
+- The public Main software source archive. Zenodo published the source ZIP
+  from the **v0.9.0** tag on December 10, 2026.
+  [Version DOI 10.5281/zenodo.25071244](https://doi.org/10.5281/zenodo.25071244) ·
+  [GitHub v0.9.0 release](https://github.com/docxology/line_set/releases/tag/v0.9.0)
 - The standalone wrapper paper, *The Line Set: Holding Instruments Apart*.
   A source-ZIP DOI does not independently identify a rendered PDF/HTML/EPUB.
 - The **PRIVATE eleven-work omnibus**, excluding Witness. No omnibus deposit
   or DOI is claimed, and source publication does not authorize its disclosure.
 
-The earlier **0.7.0** source ZIP remains at
-<https://doi.org/10.5281/zenodo.24069475>. The **0.2.0** archive keeps its
+Earlier source ZIPs include [0.8.0](https://doi.org/10.5281/zenodo.24124421) and
+[0.7.0](https://doi.org/10.5281/zenodo.24069475).
+The **0.2.0** archive keeps its
 published title, *The Line Set: Holding Instruments Apart*, and DOI
 <https://doi.org/10.5281/zenodo.22833507>. The citation file retains all
-three historical references. The manuscript config identifies v0.8.0 as
+four historical references. The manuscript config identifies v0.9.0 as
 the latest verified source ZIP listed here.
 
 `CITATION.cff` carries the citation metadata in machine-readable form, and
