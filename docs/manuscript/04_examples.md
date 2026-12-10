@@ -5,23 +5,27 @@ that use a live reading describe the build environment. In a sibling-free
 build, those plates show unread lines while this section preserves the
 recorded ten-line census.
 
-## Ten-line 0.8.0 pinned measurement and public view
+## Ten-line 0.9.0 reading from public sources
 
-The 2026-11-11 measurement reads all ten actual native-qualified producer commits from immutable Git-archive captures whose regular-file bytes match their recorded commits and trees. These are real reviewed source commits, not predicted release tags. Eight producers use `convention-heuristic` binding; Copper and Iron use their explicit `line-set-binding/1` descriptors. All ten use `pinned-source-snapshot` provenance. This measures the exported namespace, not native report correctness, practical usefulness, or conceptual independence.
+The 2026-12-10 reading used the earlier seven public pins and the subsequently
+released Violet 0.5.0, Copper 0.3.0, and Iron 0.2.1 sources. Each snapshot carries
+the public Git revision for the package it supplies. Eight producers use
+`convention-heuristic` binding. Copper and Iron use explicit
+`line-set-binding/1` descriptors. Every observation has
+`pinned-source-snapshot` provenance.
 
-The public `2.0-public` record withholds Violet, Copper, and Iron producer revisions and module paths only after complete pinned admission. The complete `2.0` record remains private. The current public reading digest is `b42f737034549ee6fdf326ca9ca124e44a02878aad806b6dad994d8ffc06727d`; the declaration digest is `73b407e1fe8a84c03412453cd1bab6e89f78530e55011728f628dca4d90446f9`. The seven disclosed source revisions, full vocabulary, exact exemption carrier sets, and per-line meanings are retained in `reading_record.json`.
+The canonical `2.0` record includes all 10 public revisions and relative
+module origins. Its reading digest is `a257970282b771614d936bc8a2840a8f6c7939397ef45f76264c7e9f9578c8ad`.
+The declaration digest is `73b407e1fe8a84c03412453cd1bab6e89f78530e55011728f628dca4d90446f9`.
+Both held values support comparison against independently held records.
 
-Select the authorized source-capture parent through `LINE_SET_SIBLINGS` before reproducing the reading. Missing sources refuse canonical recording; they never become empty vocabularies or zero metadata. The executed full/private and public checks match their own artifacts, and both wrong-view substitutions are refused. A successful public-view check is not complete public source-pin proof or continuity proof for a withheld source.
+Point `LINE_SET_SIBLINGS` at the verified snapshot parent to reproduce the
+reading. Canonical recording requires every declared vocabulary and pinned
+source. An absent installation yields a partial reading.
 
-The current captures use publishable producer commits with privacy-safe attribution. Changing a disclosed source revision changes the reading identity even when the vocabulary census is unchanged. The native recorder refused the earlier candidate record against these new revisions before producing and checking the new record; earlier candidate and historical records were not relabeled.
-
-```python
-from line_set.recording import build_record
-
-record, refusals = build_record(
-    "2026-11-11",
-    withheld_sources=("violet_line", "copper_line", "iron_line"),
-)
+```bash
+uv run python scripts/check_set.py --require-pinned --as-of 2026-12-10
+uv run python scripts/record_reading.py --as-of 2026-12-10 --check
 ```
 
 | Package | Reported version | Root enum classes | Declared members | Distinct per-line names |
@@ -31,18 +35,26 @@ record, refusals = build_record(
 | golden_line | 0.7.0 | 2 | 7 | 7 |
 | white_line | 0.9.2 | 7 | 28 | 24 |
 | silver_line | 0.5.0 | 4 | 16 | 12 |
-| violet_line | 0.4.0 | 5 | 19 | 16 |
+| violet_line | 0.5.0 | 5 | 19 | 16 |
 | blue_line | 0.3.2 | 3 | 11 | 8 |
 | green_line | 0.5.0 | 3 | 13 | 10 |
-| copper_line | 0.2.0 | 6 | 21 | 21 |
-| iron_line | 0.2.0 | 3 | 15 | 15 |
+| copper_line | 0.3.0 | 6 | 21 | 21 |
+| iron_line | 0.2.1 | 3 | 15 | 15 |
 | Total | — | 43 | 185 | 164 line-and-name pairs |
 
-Ordinary enum iteration reaches all 185 canonical members; root re-exports of one class are counted once. Removing 21 within-line repetitions leaves the 164 line-and-name pairs shown above. Collapsing twelve additional cross-line repetitions leaves 152 globally distinct spellings. Copper and Iron introduce no within-line repeats and no new shared-name carrier. The shared spellings remain `COMMUNICATION`, `KEPT`, `METHOD`, `NEEDS_REWORK`, `OUTSIDE_SCOPE`, `STALE`, `STEWARDSHIP`, and `VERIFICATION`: eight exact exemptions, all fully observed, and zero unexempted collisions. These are name facts, not proof that the underlying concepts do not overlap.
+Ordinary enum iteration reaches 185 canonical members.
+Removing 21 within-line repetitions leaves 164
+line-and-name pairs. Collapsing 12 cross-line repetitions leaves
+152 globally distinct spellings. The shared names are
+`COMMUNICATION`, `KEPT`, `METHOD`, `NEEDS_REWORK`, `OUTSIDE_SCOPE`, `STALE`, `STEWARDSHIP`, `VERIFICATION`. All 8 exact exemptions were observed, with zero
+unexempted collisions. These results describe the published namespaces.
 
-The preceding ten-line 0.7.0 record remains byte-identical in [its historical public artifact](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/reading-record-v0.7.0-ten-line-public.json), with [its original manuscript section](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/manuscript-v0.7.0-ten-line/04_examples.md). Equal census values do not make its producer identities interchangeable with this new capture.
-
-The preceding eight-line 0.6.1 record remains byte-identical in [its historical public artifact](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/reading-record-v0.6.1-eight-line-public.json); its original worked reading and transcript are preserved in [the original manuscript section](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/manuscript-v0.6.1-eight-line/04_examples.md). Earlier four/eight-line records and source-closure artifacts remain under `docs/releases/evidence/`. None has been relabeled as this ten-line measurement, and equal census values never make different source captures interchangeable.
+The November 11, 2026 ten-line reading is preserved in its original
+`2.0-public` form, including its three source omissions.
+[Historical 0.8.0 reading](https://github.com/docxology/line_set/blob/f6c5c9223deb7b98dac4d79cb1d8d4b5494bcaf3/docs/manuscript/reading_record.json)
+The earlier [ten-line 0.7.0 reading](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/reading-record-v0.7.0-ten-line-public.json)
+and [eight-line 0.6.1 reading](https://github.com/docxology/line_set/blob/main/docs/releases/evidence/reading-record-v0.6.1-eight-line-public.json)
+retain their original edition identities.
 
 ![Vocabulary matrix: every published name, including aliases, with observed carrier positions keyed to declared lines. Rows distinguish declared exemptions from unexempted collisions using shape and label. Unread lines remain unknown.](../../output/figures/vocabulary_matrix.png){#fig:vocabulary-matrix width=100%}
 

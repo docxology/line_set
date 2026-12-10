@@ -1,5 +1,5 @@
 {
-  "package_version": "0.8.0",
+  "package_version": "0.9.0",
   "reading": {
     "collisions": [],
     "counts": {
@@ -30,13 +30,13 @@
         "items": [
           "black_line: 10 tokens, version=0.6.2, registry_size=11",
           "blue_line: 8 tokens, version=0.3.2, registry_size=12",
-          "copper_line: 21 tokens, version=0.2.0, registry_size=7",
+          "copper_line: 21 tokens, version=0.3.0, registry_size=7",
           "golden_line: 7 tokens, version=0.7.0, registry_size=9",
           "green_line: 10 tokens, version=0.5.0, registry_size=11",
-          "iron_line: 15 tokens, version=0.2.0, registry_size=7",
+          "iron_line: 15 tokens, version=0.2.1, registry_size=7",
           "red_line: 41 tokens, version=0.5.2, registry_size=7",
           "silver_line: 12 tokens, version=0.5.0, registry_size=11",
-          "violet_line: 16 tokens, version=0.4.0, registry_size=8",
+          "violet_line: 16 tokens, version=0.5.0, registry_size=8",
           "white_line: 24 tokens, version=0.9.2, registry_size=11"
         ],
         "name": "bind"
@@ -554,12 +554,12 @@
           "binding_schema": "line-set-binding/1",
           "distribution": null,
           "distribution_version": null,
-          "module_origin": null,
+          "module_origin": "copper_line/src/copper_line/__init__.py",
           "registry_identity": "COPPER_RULES",
           "requested_package": "copper_line",
           "resolved_package": "copper_line",
           "resolver_policy": "pinned-source-snapshot",
-          "source_revision": null
+          "source_revision": "760d3ad3defceada85ba4e98f99a86b019ed9c3f"
         },
         "registry_digest": "8ba6812ad4915f67f829d7b432c4d6e4a916ca7d6139e365966d926044aa3dd2",
         "registry_size": 7,
@@ -586,7 +586,7 @@
           "COPPER_UNQUANTIFIED",
           "COPPER_WITHIN_DECLARED_LIMIT"
         ],
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       {
         "code": "resolved",
@@ -658,12 +658,12 @@
           "binding_schema": "line-set-binding/1",
           "distribution": null,
           "distribution_version": null,
-          "module_origin": null,
+          "module_origin": "iron_line/src/iron_line/__init__.py",
           "registry_identity": "IRON_REQUIREMENTS",
           "requested_package": "iron_line",
           "resolved_package": "iron_line",
           "resolver_policy": "pinned-source-snapshot",
-          "source_revision": null
+          "source_revision": "2bebc84a924c2c759c65e9b3a7502cae77b20b7d"
         },
         "registry_digest": "sha256:53c841e8f9340a73a86c5d2d28156876907dc4ba1b5112ee36ab9a3d2934fc0d",
         "registry_size": 7,
@@ -684,7 +684,7 @@
           "IRON_UNRECORDED",
           "IRON_WITHIN_DECLARED_TARGETS"
         ],
-        "version": "0.2.0"
+        "version": "0.2.1"
       },
       {
         "code": "resolved",
@@ -792,12 +792,12 @@
           "binding_schema": "convention-heuristic",
           "distribution": null,
           "distribution_version": null,
-          "module_origin": null,
+          "module_origin": "violet_line/src/violet_line/__init__.py",
           "registry_identity": null,
           "requested_package": "violet_line",
           "resolved_package": "violet_line",
           "resolver_policy": "pinned-source-snapshot",
-          "source_revision": null
+          "source_revision": "2fe265d7caf51ff49f759b4c46bd02c24d35d403"
         },
         "registry_digest": "d049774c40e6009ab9241dd4704c34ffbfc2b1b7617c333a9d900a7ae64b0f60",
         "registry_size": 8,
@@ -819,7 +819,7 @@
           "UNRECORDED",
           "WITHDRAWN"
         ],
-        "version": "0.4.0"
+        "version": "0.5.0"
       },
       {
         "code": "resolved",
@@ -868,28 +868,28 @@
         "version": "0.9.2"
       }
     ],
-    "read_as_of": "2026-11-11",
+    "read_as_of": "2026-12-10",
     "schema_version": "line-set-reading/2",
     "set_digest": "73b407e1fe8a84c03412453cd1bab6e89f78530e55011728f628dca4d90446f9",
     "status": "set_legible",
     "undeclared_lines": []
   },
-  "reading_digest": "b42f737034549ee6fdf326ca9ca124e44a02878aad806b6dad994d8ffc06727d",
-  "recorded_on": "2026-11-11",
+  "reading_digest": "a257970282b771614d936bc8a2840a8f6c7939397ef45f76264c7e9f9578c8ad",
+  "recorded_on": "2026-12-10",
   "resolver_mode": "sibling_path_resolver",
-  "schema_version": "2.0-public",
+  "schema_version": "2.0",
   "set_digest": "73b407e1fe8a84c03412453cd1bab6e89f78530e55011728f628dca4d90446f9",
   "set_version": "2026.11.08",
   "source_revisions": {
     "black_line": "b43e4e799cd959ea43503bb2cab4ec9422cf582d",
     "blue_line": "0b4b51bfaf32edc68eeb69e754383e29eb442479",
-    "copper_line": null,
+    "copper_line": "760d3ad3defceada85ba4e98f99a86b019ed9c3f",
     "golden_line": "09235bb2f2e8c92ca65ae975d9cb9a6ca5139dde",
     "green_line": "70c7a41d7d98e2fb68c07230ddc79dd6ca5832f0",
-    "iron_line": null,
+    "iron_line": "2bebc84a924c2c759c65e9b3a7502cae77b20b7d",
     "red_line": "415c0fb377dfd2c3513080786be8119d86be9f10",
     "silver_line": "a23a0e8d2a6ffbaf67489006d228cb9a0c0750bf",
-    "violet_line": null,
+    "violet_line": "2fe265d7caf51ff49f759b4c46bd02c24d35d403",
     "white_line": "13057c5a3727fced525252a43753e77d2dbcdb74"
   },
   "vocabulary_census": {
@@ -981,10 +981,5 @@
         "within_line_repeats": 4
       }
     }
-  },
-  "withheld_sources": [
-    "copper_line",
-    "iron_line",
-    "violet_line"
-  ]
+  }
 }
