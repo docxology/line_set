@@ -54,12 +54,11 @@ or omit the rejected values to obtain acceptance. Retain the complete native
 artifact and the refusal; neither envelope export nor intake certifies universal
 interoperability or the report's substantive truth.
 
-Violet, Copper, and Iron are PRIVATE producers. Public companion exports require
-separate disclosure review and empty `source_snapshot_refs`, not private source
-identifiers disguised as provenance. Full native replay evidence stays private.
-Empty source references do not authenticate an export or prove that an exercise
-occurred. Main's source-withholding option acts on namespace readings, not on
-native envelopes.
+The 2026-12-10 evidence edition uses public sources for Violet, Copper, and
+Iron. The [producer pins](releases/evidence/producer-pins-v0.9.0.json)
+identify those exact releases. Disclosure review applies to each exported
+file. Empty source references carry no authentication. Main's
+source-withholding option acts on namespace readings.
 
 ## Alignment by convention, never by import
 

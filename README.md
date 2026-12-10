@@ -1,6 +1,6 @@
 # Line Set
 
-**Publication:** Line Set — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.24069475](https://doi.org/10.5281/zenodo.24069475) · [Cite this work](CITATION.cff)
+**Source edition 0.9.0** · [Cite this work](CITATION.cff) · [Earlier 0.8.0 source archive](https://doi.org/10.5281/zenodo.24124421)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
@@ -12,9 +12,8 @@ no-addition decisions and eight-line evidence. The optional
 [evidence/replay profile](docs/evidence/README.md) remains a companion convention;
 this package executes no native replay.
 
-The completed [0.7.0 release packet](docs/releases/v0.7.0.md) retains its source,
-measurement, verification, and publication evidence. New qualification is
-separate; earlier packets and public readings keep their original identities.
+The [0.9.0 release record](docs/releases/v0.9.0.md) documents the current public producer pins.
+The [release index](docs/releases/README.md) links earlier readings and their publication evidence.
 
 Line Set is the bookkeeping work in the line set, and it is not an instrument. It
 does not answer, merge, rank, or second-guess any substantive line's question.
@@ -40,7 +39,7 @@ runs the production reader over the real declaration plus this package's own
 entry. A declared exemption does not rescue the wrapper: it is not a line and
 has no standing to share a token with one.
 
-![Line Set composition architecture: 10 declared line instruments (7 public solid nodes and 3 private dashed nodes — violet_line, copper_line, and iron_line) bridging set declarations, shared-token exemptions, and opt-in sibling intake to the 5-stage set reader, 2.0-public reading census, and literal-aware omnibus typography assembly](docs/assets/architecture-overview.svg)
+![Line Set composition architecture: 10 public line instruments bridging set declarations, shared-token exemptions, and opt-in sibling intake to the five-stage set reader, pinned 2.0 reading, and literal-aware typography assembly](docs/assets/architecture-overview.svg)
 
 ## The honest boundary
 
@@ -104,12 +103,10 @@ non-overlap check unestablished. Figure generation succeeds and shows unread
 siblings explicitly.
 
 The [worked readings](docs/manuscript/04_examples.md) use the dated [ten-line
-public record](docs/manuscript/reading_record.json). It withholds the producer
-revisions and module paths for Violet, Copper, and Iron. The suite replays
-the public record and checks its identity and census. Full source-pin checks
-and continuity checks for the withheld identities require the authorized
-captures. Earlier readings retain their dates and producer identities in the
-[release evidence](docs/releases/README.md).
+public record](docs/manuscript/reading_record.json). All ten source revisions
+are included. The suite checks replay, identity, and census arithmetic.
+The [release evidence](docs/releases/evidence/README.md) preserves earlier readings,
+including the 0.8.0 record with its original source omissions.
 
 ## Figures
 
@@ -172,9 +169,9 @@ private omnibus includes eleven works and excludes Witness:
 - [Red Line](https://github.com/docxology/red_line) — the cognitive-security registry of self-assessments
 - [White Line](https://github.com/docxology/white_line) — the absence and omission ledger
 - [Silver Line](https://github.com/docxology/silver_line) — the memory-and-succession instrument
-- Violet Line (`violet_line`, private) — consent ledger of affected parties; authorized source access only
+- [Violet Line](https://github.com/docxology/violet_line_public/releases/tag/v0.5.0) — consent ledger of affected parties. [Working paper](https://doi.org/10.5281/zenodo.25069476)
 - [Blue Line](https://github.com/docxology/blue_line) — the stewardship instrument for maintained commitments
 - [Green Line](https://github.com/docxology/green_line) — the capacity-under-development instrument
-- Copper Line (`copper_line`, private) — finite-resource exposure arithmetic and burden attribution; authorized source access only
-- Iron Line (`iron_line`, private) — scenario-bound recorded recovery-target comparisons; authorized source access only
+- [Copper Line](https://github.com/docxology/copper_line/releases/tag/v0.3.0) — finite-resource exposure arithmetic and burden attribution. [Working paper](https://doi.org/10.5281/zenodo.25069691)
+- [Iron Line](https://github.com/docxology/iron_line/releases/tag/v0.2.1) — scenario-bound recorded recovery-target comparisons. [Working paper](https://doi.org/10.5281/zenodo.25069693)
 - [The Witness Register](https://github.com/docxology/witness_register) — co-registration without aggregation

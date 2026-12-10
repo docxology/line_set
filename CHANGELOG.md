@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (2026-12-10)
+
+- Record the ten-line reading from public producer pins, including the
+  released Violet 0.5.0, Copper 0.3.0, and Iron 0.2.1 sources. The record
+  includes every pinned source revision.
+- Preserve the previous withheld-source reading as historical evidence.
+  Link the current instrument sources and working-paper editions.
+
 ## 0.8.0 (2026-11-09)
 
 - Use the existing conservative glyph-width budget for lossless SVG text

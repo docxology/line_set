@@ -4,17 +4,17 @@
 
 Cite an inspected source checkout by repository, declared version, and full
 commit SHA. For a checkout of `main`, use `git rev-parse HEAD` to obtain the
-exact revision and substitute it in this 0.8.0 example.
+exact revision and substitute it in this 0.9.0 example.
 
 > Friedman, D. A. (2026). *The Line Set: The Collected Volume* (source
-> version 0.8.0, commit `<checkout-sha>`) [Software source].
+> version 0.9.0, commit `<checkout-sha>`) [Software source].
 > <https://github.com/docxology/line_set>.
 
 ```bibtex
 @software{friedman_line_set_source_2026,
   author  = {Friedman, Daniel Ari},
   title   = {The Line Set: The Collected Volume},
-  version = {0.8.0},
+  version = {0.9.0},
   year    = {2026},
   url     = {https://github.com/docxology/line_set},
   note    = {Software source at Git commit <checkout-sha>}
@@ -37,9 +37,9 @@ deposit. Three objects remain separate:
 The earlier **0.7.0** source ZIP remains at
 <https://doi.org/10.5281/zenodo.24069475>. The **0.2.0** archive keeps its
 published title, *The Line Set: Holding Instruments Apart*, and DOI
-<https://doi.org/10.5281/zenodo.22833507>. `CITATION.cff` retains both
-references. The manuscript config pins `publication.archived_version` and
-`publication.archived_version_doi` to the **0.7.0 source ZIP**.
+<https://doi.org/10.5281/zenodo.22833507>. The citation file retains all
+three historical references. The manuscript config identifies v0.8.0 as
+the latest verified source ZIP listed here.
 
 `CITATION.cff` carries the citation metadata in machine-readable form, and
 `.zenodo.json` carries the deposit metadata. The version declarations are
@@ -90,8 +90,9 @@ than a runtime dependency between instruments. The membership is declared in
 `src/line_set/registry.py`; this table is a citation convenience and does not
 define it.
 
-The DOI column below preserves the historical bibliographic cohort; it is not
-a current-release inventory.
+The DOI column gives earlier bibliographic references and the verified
+working-paper editions for Violet, Copper, and Iron. The [producer pins](releases/evidence/producer-pins-v0.9.0.json)
+identify the exact software sources used by the current reading.
 
 | Work | Role | Repository | DOI |
 | --- | --- | --- | --- |
@@ -101,16 +102,14 @@ a current-release inventory.
 | `white_line` | line — what is absent, withheld, or unknowable (absence ledger) | <https://github.com/docxology/white_line> | `https://doi.org/10.5281/zenodo.21754242` |
 | `witness_register` | companion beside the set — co-registration without aggregation | <https://github.com/docxology/witness_register> | `https://doi.org/10.5281/zenodo.21754246` |
 | `silver_line` | memory and succession | <https://github.com/docxology/silver_line> | Not asserted here |
-| `violet_line` | PRIVATE consent records; authorized access only | <https://github.com/docxology/violet_line> | Not asserted here |
+| `violet_line` | consent records | <https://github.com/docxology/violet_line_public> | <https://doi.org/10.5281/zenodo.25069476> |
 | `blue_line` | continuing stewardship | <https://github.com/docxology/blue_line> | Not asserted here |
 | `green_line` | capacity under development | <https://github.com/docxology/green_line> | Not asserted here |
-| `copper_line` | PRIVATE finite-resource arithmetic and burden attribution | <https://github.com/docxology/copper_line> | No DOI claimed |
-| `iron_line` | PRIVATE scenario-bound recorded recovery comparisons | <https://github.com/docxology/iron_line> | No DOI claimed |
+| `copper_line` | finite-resource arithmetic and burden attribution | <https://github.com/docxology/copper_line> | <https://doi.org/10.5281/zenodo.25069691> |
+| `iron_line` | scenario-bound recorded recovery comparisons | <https://github.com/docxology/iron_line> | <https://doi.org/10.5281/zenodo.25069693> |
 
-The current declaration has ten instruments. Main is their colorless reader;
-Witness is separate. Repository names for private works are access-aware
-references, not public source or provenance disclosure. The complete eleven-work
-omnibus is PRIVATE. Preserve earlier bibliographic cohort identities above.
+The current declaration has ten public instruments. Main is their colorless
+reader. Witness and the privately held eleven-work omnibus have separate custody.
 
 The owner authorized the November 8, 2026 campaign's GitHub Releases with the
 existing public Zenodo hooks active. That dated authority is not evidence of
@@ -126,9 +125,9 @@ and new private deposit automation remain unauthorized.
 
 - [ ] Every gate in `AGENTS.md` green on a clean checkout.
 - [ ] `LICENSE` present and accurate.
-- [ ] No absolute local paths, secrets, or PRIVATE producer provenance in tracked
-      source or assets. Review Violet, Copper, and Iron separately; allowed public
-      package names do not authorize their commits, paths, receipts, or contents.
+- [ ] Screen tracked source and assets for absolute local paths, secrets,
+      and undisclosed historical provenance. Link Violet through its clean
+      public source project.
 - [ ] Git history and staged files reviewed for unauthorized private content;
       preserve existing history and immutable tags rather than rewriting them.
 - [ ] The rendered PDF regenerated at the release tree.

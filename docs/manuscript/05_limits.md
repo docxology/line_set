@@ -50,11 +50,10 @@ into conceptual approval. Their hypothetical cases establish no empirical result
 A historical reading check compares its canonical measurement fields at the
 recorded date while retaining the original producer version separately from
 the current checker. It does not rewrite the record or authenticate its producer.
-The current public cutover requires withholding all three PRIVATE producers'
-source revisions and module paths — Violet, Copper, and Iron — after complete pinned-source admission. Its projected
-digest checks the disclosed reading, not the identity of the privately retained
-full record. Public `--check` cannot detect a change limited to a withheld
-revision; it compares the disclosed measurement against a newly admitted reading.
+The December 10 reading includes all ten public source pins. The earlier
+withheld-source edition stays in the release evidence. Its projected digest
+covers the disclosed reading. A revision-only change to a withheld source
+falls outside that historical comparison.
 Neither replay nor a hash grants disclosure clearance or anonymity.
 
 Only the package root is read for enums. All declared names include aliases; repeated bindings of one class do not multiply the census. A token defined in a submodule and never re-exported does not participate in the collision scan. That is a deliberate scoping of the contract to the vocabulary a line publishes, and it does mean two lines could collide privately without this reader noticing.
