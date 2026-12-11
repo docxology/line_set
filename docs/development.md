@@ -182,38 +182,47 @@ floor and visual inspection of the generated PNGs and final PDF.
 
 Render the author-maintained [manuscript](manuscript/README.md) with the
 external [docxology/template](https://github.com/docxology/template) engine.
-The public paper can be rendered without any sibling checkout. The live
-plates will show absent packages while the worked reading retains its dated
-measurement.
+The paper can be rendered without any sibling checkout. The live plates will
+show absent packages. The opening roster and reader plates come from the
+declaration and reader definitions, and the evidence plate uses the dated
+public reading.
 
 Install Python 3.14, uv, `rsvg-convert`, Pandoc with a matching
-`pandoc-crossref`, XeLaTeX with its packages, and BibTeX on `PATH`. The recipe uses a
-clean Git-indexed checkout named `line_set` and pins the engine used for these
-commands. Run from the root of this repository and choose an unused location
-for the engine checkout:
+`pandoc-crossref`, XeLaTeX with its packages, and BibTeX on `PATH`. The recipe uses the [qualified Template revision](https://github.com/docxology/template/commit/9a258000e7d762e77f554fe416d1aa21f269d7ee).
+Run from the root of an isolated Line Set worktree.
 
 ```bash
-LINE_SET_ROOT="$(pwd -P)"
-TEMPLATE="$LINE_SET_ROOT/../line-set-render-template"
-git clone https://github.com/docxology/template.git "$TEMPLATE"
-git -C "$TEMPLATE" switch --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
+(
+  set -e
+  LINE_SET_ROOT="$(pwd -P)"
+  TEMPLATE_REV="9a258000e7d762e77f554fe416d1aa21f269d7ee"
+  if [ -z "${TEMPLATE:-}" ]; then
+    TEMPLATE="$(mktemp -d)/template"
+    git clone https://github.com/docxology/template.git "$TEMPLATE"
+    git -C "$TEMPLATE" switch --detach "$TEMPLATE_REV"
+  fi
+  test "$(git -C "$TEMPLATE" rev-parse HEAD)" = "$TEMPLATE_REV"
+  git -C "$TEMPLATE" submodule update --init -- infrastructure/steganography/kmyth
 
-uv sync --locked
-LINE_SET_SIBLINGS="$(mktemp -d)" uv run python scripts/build_figures.py
+  uv sync --locked
+  LINE_SET_SIBLINGS="$(mktemp -d)" uv run python scripts/build_figures.py
 
-cd "$TEMPLATE"
-uv sync --locked --no-dev --python 3.14
-mkdir -p projects/working
-ln -s "$LINE_SET_ROOT" projects/working/line_set
-uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/line_set --skip-manuscript-hydration
-uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/line_set
+  cd "$TEMPLATE"
+  uv sync --locked --no-dev --python 3.14
+  mkdir -p projects/working
+  ln -s "$LINE_SET_ROOT" projects/working/line_set
+  uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/line_set --skip-manuscript-hydration
+  uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/line_set
+)
 ```
 
-The manuscript hydration flag preserves the authored source layout. Both Git
-indexes are used by the engine's provenance checks. Read the combined PDF,
-HTML, and EPUB under the Line Set checkout's `output/pdf/`, `output/web/`, and
-`output/epub/`, and review the validation receipt in `output/reports/` before
-sharing artifacts.
+The manuscript hydration flag preserves the authored source layout. The
+three opening plates are ordered by `paper.frontmatter`, between the cover
+and the table of contents. The generated figure registry names their SVGs.
+Both Git indexes are used by the engine's provenance checks. Read the
+combined PDF, HTML, and EPUB under the Line Set checkout's `output/pdf/`,
+`output/web/`, and `output/epub/`, and review the validation receipt in
+`output/reports/` before sharing artifacts.
 
 ## Assembling the omnibus
 

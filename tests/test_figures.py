@@ -274,6 +274,9 @@ def test_every_declared_plate_renders_well_formed_svg(tmp_path: Path) -> None:
     with live_reading(tmp_path) as reading:
         bodies = rendered(LINE_SET, reading, make_self_reading())
     assert sorted(bodies) == [
+        "atlas_evidence",
+        "atlas_reader",
+        "atlas_roster",
         "exemption_gate",
         "installation_surface",
         "line_set_cover",
@@ -896,6 +899,47 @@ def test_the_figure_registry_binds_to_the_declaration_it_was_built_from(
     )
     assert declaration["digest"] == expected
     assert len(declaration["declaration"]["lines"]) == len(LINE_SET)
+
+
+def test_frontmatter_uses_svg_primaries_and_held_evidence_without_live_siblings(
+    tmp_path: Path,
+) -> None:
+    record_name = Path("docs/manuscript/reading_record.json")
+    original = Path(__file__).resolve().parents[1] / record_name
+    root = tmp_path / "root"
+    record = root / record_name
+    record.parent.mkdir(parents=True)
+    shutil.copyfile(original, record)
+    with environment_override(RSVG_ENV_VAR, str(write_rasterizer(tmp_path))):
+        build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+
+    figures = root / "output" / "figures"
+    registry = json.loads((figures / "figure_registry.json").read_text())
+    primary = {entry["label"]: entry["filename"] for entry in registry["figures"]}
+    assert registry["set_status"] == SetStatus.SET_PARTIAL.value
+    assert primary["fig:atlas-roster"] == "atlas_roster.svg"
+    assert primary["fig:atlas-reader"] == "atlas_reader.svg"
+    assert primary["fig:atlas-evidence"] == "atlas_evidence.svg"
+    assert primary["fig:cover-plate"] == "line_set_cover.svg"
+    assert primary["fig:set-compass"] == "set_compass.png"
+
+    held = json.loads(record.read_text())
+    evidence = ElementTree.parse(figures / "atlas_evidence.svg").getroot()
+    namespace = "{http://www.w3.org/2000/svg}"
+    labels = {el.text for el in evidence.iter(namespace + "text")}
+    for key in (
+        "enum_classes",
+        "declared_members",
+        "line_and_name_pairs",
+        "distinct_names",
+    ):
+        assert str(held["vocabulary_census"][key]) in labels
+    assert SetStatus.SET_LEGIBLE.name in labels
+    assert {
+        node.attrib["data-line-id"]
+        for node in evidence.iter(namespace + "g")
+        if "data-line-id" in node.attrib
+    } == set(held["source_revisions"])
 
 
 def test_a_build_with_no_sibling_reports_partial_rather_than_omitting_rows(

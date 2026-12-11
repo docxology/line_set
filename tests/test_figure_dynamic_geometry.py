@@ -59,6 +59,23 @@ def test_wide_punctuation_labels_fit_native_rendered_card(
     assert not _layout_problems(source, scratch)
 
 
+def test_cover_uses_the_declared_working_order_and_balances_the_ten_channels() -> None:
+    root = ET.fromstring(cover_svg(tuple(reversed(LINE_SET))))
+    groups = [
+        node for node in root.iter(SVG + "g") if "data-cover-color" in node.attrib
+    ]
+    assert [node.attrib["data-cover-color"] for node in groups] == [
+        entry.color
+        for entry in sorted(LINE_SET, key=lambda entry: entry.working_position)
+    ]
+    rows: dict[str, int] = {}
+    for group in groups:
+        stroke = list(group.iter(SVG + "line"))[-1]
+        y = stroke.attrib["y1"]
+        rows[y] = rows.get(y, 0) + 1
+    assert sorted(rows.values()) == [5, 5]
+
+
 @pytest.mark.parametrize("count", [12, 13, 37])
 def test_extended_cover_strokes_remain_separate_and_labels_remain_complete(
     tmp_path: Path,
@@ -85,13 +102,9 @@ def test_extended_cover_strokes_remain_separate_and_labels_remain_complete(
     for group in groups:
         assert (
             "".join(node.text or "" for node in group.iter(SVG + "text"))
-            == group.attrib["data-cover-color"]
+            == group.attrib["data-cover-color"].title()
         )
-        stroke = next(
-            node
-            for node in group.iter(SVG + "line")
-            if float(node.attrib["stroke-width"]) == 6
-        )
+        stroke = list(group.iter(SVG + "line"))[-1]
         strokes.append(tuple(float(stroke.attrib[key]) for key in ("y1", "x1", "x2")))
     for y in {stroke[0] for stroke in strokes}:
         segments = sorted((left, right) for row, left, right in strokes if row == y)
@@ -260,7 +273,10 @@ def test_long_dynamic_text_is_complete_and_native_layout_stays_in_bounds(
             for node in root.iter(SVG + "g")
             if node.attrib.get("data-cover-color") == identity
         )
-        assert "".join(node.text or "" for node in group.iter(SVG + "text")) == identity
+        assert (
+            "".join(node.text or "" for node in group.iter(SVG + "text"))
+            == identity.title()
+        )
     else:
         assert any(
             (token if plate == "exemption" else identity) in value for value in values

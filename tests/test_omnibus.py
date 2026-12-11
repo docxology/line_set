@@ -656,6 +656,43 @@ def test_the_generated_config_carries_the_marker_that_keeps_it(tmp_path: Path) -
     assert "metadata:\n  a: b" in generated
 
 
+def test_wrapper_atlas_is_standalone_and_omnibus_retains_raster_cover(
+    tmp_path: Path,
+) -> None:
+    config = (
+        'paper:\n  title: "Wrapper"\n  version: "1.0"\n'
+        '  frontmatter: ["atlas-one.md", "atlas-two.md"]\n'
+        '  cover:\n    image: "../output/figures/cover.svg"\n    alt: "Cover."\n'
+    )
+    root = write_paper(
+        tmp_path,
+        WRAPPER_LINE.id,
+        config=config,
+        sections={
+            "00_abstract.md": "# Abstract\n",
+            "atlas-one.md": "# One\n\n![Standalone](../output/figures/atlas.svg){#fig:atlas}\n",
+            "atlas-two.md": "# Two\n",
+        },
+        plates=("cover.svg", "cover.png"),
+    )
+    paper = discover_paper(WRAPPER_LINE, tmp_path)
+
+    assert [section.name for section in paper.sections] == ["00_abstract.md"]
+    assert paper.cover_image is not None
+    assert paper.cover_image.resolve() == root / "output" / "figures" / "cover.png"
+    assert paper.figures == ()
+    generated = volume_config(
+        config,
+        "Volume",
+        "Sub",
+        "1.0",
+        None,
+        cover_image=paper.cover_image,
+    )
+    assert "frontmatter" not in generated
+    assert 'image: "../output/figures/cover.png"' in generated
+
+
 def test_top_level_block_returns_bytes_or_nothing() -> None:
     text = "one:\n  a: 1\n\ntwo:\n  b: 2\n"
     assert top_level_block(text, "one") == "one:\n  a: 1\n"

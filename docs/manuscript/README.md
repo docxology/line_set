@@ -7,7 +7,12 @@ reader, [`02a_formalism.md`](02a_formalism.md) for the same machinery stated as
 definitions and propositions, and [`05_limits.md`](05_limits.md) for what a
 reading does not establish.
 
-Section order:
+The standalone paper opens with a cover and three atlas plates before the
+contents. The plates use the declaration, reader contract, and held public
+reading. Render with the [development recipe](../development.md#rendering-the-manuscript).
+The compiled omnibus uses its own opening and the wrapper's body sections.
+
+Body section order:
 
 | File | Contents |
 | --- | --- |
@@ -29,8 +34,9 @@ from the explicitly dated reading record, not constants of the set.
 record integrity rather than matching authored sentences. Review measured
 passages against the record whenever it changes.
 
-Figures are embedded as `../../output/figures/<name>.png` and are rebuilt with
-`uv run python scripts/build_figures.py`. Plates based on the live reading
+The cover and opening plates use generated SVGs. The body figures use generated
+PNGs. Rebuild both formats with `uv run python scripts/build_figures.py`.
+Plates based on the live reading
 show the siblings available during the build. The dated prose uses the separately
 retained [reading record](reading_record.json). Follow the [public render
 recipe](../development.md#rendering-the-manuscript) to build and validate the

@@ -1,6 +1,6 @@
 # Line Set
 
-**Source edition 0.9.0** · [Cite this work](CITATION.cff) · [Earlier 0.8.0 source archive](https://doi.org/10.5281/zenodo.24124421)
+**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
@@ -12,7 +12,7 @@ no-addition decisions and eight-line evidence. The optional
 [evidence/replay profile](docs/evidence/README.md) remains a companion convention;
 this package executes no native replay.
 
-The [0.9.0 release record](docs/releases/v0.9.0.md) documents the current public producer pins.
+The [0.9.1 release record](docs/releases/v0.9.1.md) describes the opening atlas. The [0.9.0 release record](docs/releases/v0.9.0.md) documents the ten public producer pins that supply its evidence.
 The [release index](docs/releases/README.md) links earlier readings and their publication evidence.
 
 Line Set is the bookkeeping work in the line set, and it is not an instrument. It
@@ -116,7 +116,10 @@ manuscript embed size, not only in canvas units.
 
 | Figure | What it shows |
 | --- | --- |
-| `line_set_cover` | Named color bands in a presentation layout, not a second working order or an additional instrument. |
+| `line_set_cover` | Separate, labeled instrument channels in declaration working order. |
+| `atlas_roster` | The declared jobs, followed by the wrapper's separate role. |
+| `atlas_reader` | The reader stages and the ordered conditions for its four outcomes. |
+| `atlas_evidence` | The held public census, with per-line versions, distinct-name counts, and exact exemption and collision counts. |
 | `set_compass` | Each declared line with its question, its job, and what it must not become. Derived from the declaration, so it re-renders correctly when a color is appended. |
 | `two_orders` | Working order against opus order as two columns with crossing connectors — the divergence is deliberate, and citrinitas is deliberately not collapsed into rubedo. |
 | `vocabulary_matrix` | Tokens against lines, from a live reading. Collisions marked, with the exempted cell distinguished from an unexempted one by shape *and* label, never by color alone. |

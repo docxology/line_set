@@ -88,7 +88,10 @@ def test_embedded_figures_resolve_to_declared_plates() -> None:
         (*LINE_SET, WRAPPER_LINE), resolver=_absent, as_of=review_date
     )
     plates = figure_plates(LINE_SET, SHARED_TOKENS, reading, WRAPPER_LINE, self_reading)
-    declared = {f"{plate.name}.png": plate.label for plate in plates}
+    declared = {
+        f"{plate.name}.{'svg' if plate.svg_primary else 'png'}": plate.label
+        for plate in plates
+    }
     config = (MANUSCRIPT / "config.yaml").read_text()
     cover = Path(re.search(r'image:\s*"([^"]+)"', config).group(1)).name
     assert cover in declared

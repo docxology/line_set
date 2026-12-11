@@ -4,12 +4,13 @@
 paper:
   title: "The Line Set: Holding Instruments Apart"
   subtitle: "A Declaration, a Reader, and a Non-Overlap Contract for a Growing Set of Small Instruments"
-  version: "0.9.0"
-  date: "2026-12-10"
+  version: "0.9.1"
+  date: "2026-12-11"
   description: "A thin wrapper that declares the line set, reads available sibling vocabularies, and reports unexempted collisions in published enum member names."
+  frontmatter: ["00a_atlas_roster.md", "00b_atlas_reader.md", "00c_atlas_evidence.md"]
   cover:
-    image: "../../output/figures/line_set_cover.png"
-    alt: "Cover art for The Line Set: separated line bands held apart over a shared dark field"
+    image: "../../output/figures/line_set_cover.svg"
+    alt: "The Line Set's declared instruments, each named and marked along its own colored channel over a shared reader rule."
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -19,9 +20,9 @@ authors:
     corresponding: true
 
 publication:
-  doi_status: "Cite the standalone 0.9.0 wrapper by repository and revision. The 0.8.0 DOI identifies the archived source ZIP."
-  archived_version: "0.8.0"
-  archived_version_doi: "10.5281/zenodo.24124421"
+  doi_status: "Cite the standalone 0.9.1 wrapper by repository and revision. The 0.9.0 DOI identifies the previous source ZIP."
+  archived_version: "0.9.0"
+  archived_version_doi: "10.5281/zenodo.25071244"
   github_repository: "docxology/line_set"
   repository_url: "https://github.com/docxology/line_set"
 

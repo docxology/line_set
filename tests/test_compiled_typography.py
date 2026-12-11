@@ -104,4 +104,4 @@ def test_the_native_cover_keeps_ordinary_declared_color_names_whole() -> None:
         )
         for group in groups
     }
-    assert labels == {entry.color: (entry.color,) for entry in LINE_SET}
+    assert labels == {entry.color: (entry.color.title(),) for entry in LINE_SET}
