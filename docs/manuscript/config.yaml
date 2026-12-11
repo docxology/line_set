@@ -5,7 +5,7 @@ paper:
   title: "The Line Set: Holding Instruments Apart"
   subtitle: "A Declaration, a Reader, and a Non-Overlap Contract for a Growing Set of Small Instruments"
   version: "0.9.1"
-  date: "2026-12-10"
+  date: "2026-12-11"
   description: "A thin wrapper that declares the line set, reads available sibling vocabularies, and reports unexempted collisions in published enum member names."
   frontmatter: ["00a_atlas_roster.md", "00b_atlas_reader.md", "00c_atlas_evidence.md"]
   cover:

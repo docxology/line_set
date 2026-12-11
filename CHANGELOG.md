@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.1 (2026-12-10)
+## 0.9.1 (2026-12-11)
 
 - Generate an SVG cover and three opening plates from the declared instruments,
   the reader’s stage definitions, and the pinned ten-producer reading.
