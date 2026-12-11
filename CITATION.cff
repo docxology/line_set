@@ -3,7 +3,7 @@ message: "Cite source version 0.9.1 by repository and revision. The Collected Vo
 type: software
 title: "The Line Set: The Collected Volume"
 version: "0.9.1"
-date-released: "2026-12-10"
+date-released: "2026-12-11"
 authors:
   - family-names: "Friedman"
     given-names: "Daniel Ari"
