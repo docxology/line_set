@@ -192,25 +192,28 @@ Install Python 3.14, uv, `rsvg-convert`, Pandoc with a matching
 Run from the root of an isolated Line Set worktree.
 
 ```bash
-LINE_SET_ROOT="$(pwd -P)"
-TEMPLATE_REV="9a258000e7d762e77f554fe416d1aa21f269d7ee"
-if [ -z "${TEMPLATE:-}" ]; then
-  TEMPLATE="$(mktemp -d)/template"
-  git clone https://github.com/docxology/template.git "$TEMPLATE"
-  git -C "$TEMPLATE" switch --detach "$TEMPLATE_REV"
-fi
-test "$(git -C "$TEMPLATE" rev-parse HEAD)" = "$TEMPLATE_REV"
-git -C "$TEMPLATE" submodule update --init -- infrastructure/steganography/kmyth
+(
+  set -e
+  LINE_SET_ROOT="$(pwd -P)"
+  TEMPLATE_REV="9a258000e7d762e77f554fe416d1aa21f269d7ee"
+  if [ -z "${TEMPLATE:-}" ]; then
+    TEMPLATE="$(mktemp -d)/template"
+    git clone https://github.com/docxology/template.git "$TEMPLATE"
+    git -C "$TEMPLATE" switch --detach "$TEMPLATE_REV"
+  fi
+  test "$(git -C "$TEMPLATE" rev-parse HEAD)" = "$TEMPLATE_REV"
+  git -C "$TEMPLATE" submodule update --init -- infrastructure/steganography/kmyth
 
-uv sync --locked
-LINE_SET_SIBLINGS="$(mktemp -d)" uv run python scripts/build_figures.py
+  uv sync --locked
+  LINE_SET_SIBLINGS="$(mktemp -d)" uv run python scripts/build_figures.py
 
-cd "$TEMPLATE"
-uv sync --locked --no-dev --python 3.14
-mkdir -p projects/working
-ln -s "$LINE_SET_ROOT" projects/working/line_set
-uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/line_set --skip-manuscript-hydration
-uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/line_set
+  cd "$TEMPLATE"
+  uv sync --locked --no-dev --python 3.14
+  mkdir -p projects/working
+  ln -s "$LINE_SET_ROOT" projects/working/line_set
+  uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/line_set --skip-manuscript-hydration
+  uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/line_set
+)
 ```
 
 The manuscript hydration flag preserves the authored source layout. The
