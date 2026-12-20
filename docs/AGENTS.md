@@ -24,6 +24,8 @@ remains authoritative; the rules below add documentation-specific constraints.
   addition does and does not touch. If a change makes the second list wrong,
   fix the design, not the list.
 - `development.md` owns the command surface and the render order.
+- [`api/`](api/README.md) maps the package exports and CLI inputs and outputs to their implementations.
+- [`assets/`](assets/README.md) owns the architecture illustration used by the repository README.
 - `envelope.md` owns the record of the set-wide report envelope convention.
   It documents a contract the sibling instruments publish; this package
   implements none of it, and the page must keep saying so. Its roster of
