@@ -30,6 +30,8 @@ about to change it.
   an empty scan set fails.
 - [extensibility.md](extensibility.md) — the exact recipe for adding a color,
   with an executed example, and the list of files it does and does not touch.
+- [API and command interfaces](api/README.md) — package imports, record and figure producers, and the render entry point.
+- [Documentation assets](assets/README.md) — the architecture illustration and its ownership.
 - [development.md](development.md) — the local command surface, what each
   command needs, figures, and the render path.
 - [envelope.md](envelope.md) — the set-wide report envelope convention
