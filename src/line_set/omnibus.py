@@ -69,6 +69,50 @@ def _source_figure_basename(target: str) -> str | None:
     return None
 
 
+def _require_plate_basename(target: str, basename: str, *, context: str) -> str:
+    """Refuse a source image target that does not name a plain basename.
+
+    The regex removes only the one-hop-or-deeper ``output/figures/`` prefix.
+    Whatever remains is a filename, never a path: ``..`` components, absolute
+    paths, separators, and empty names are refused rather than resolved.
+    """
+    if (
+        not basename
+        or basename in {".", ".."}
+        or "/" in basename
+        or "\\" in basename
+        or "\x00" in basename
+        or Path(basename).name != basename
+        or Path(basename).is_absolute()
+    ):
+        raise OmnibusError(
+            f"{context} image target {target!r} does not name a plain basename: "
+            f"{basename!r}"
+        )
+    return basename
+
+
+def _contains_candidate(root: Path, candidate: Path) -> bool:
+    """Whether a candidate resolves inside the declaring work's root."""
+    try:
+        return candidate.resolve().is_relative_to(root.resolve())
+    except (OSError, RuntimeError):
+        return False
+
+
+def _contained_image_source(root: Path, candidate: Path, *, context: str) -> Path:
+    """Refuse any image source whose resolved target leaves its root."""
+    try:
+        resolved = candidate.resolve()
+    except (OSError, RuntimeError) as error:
+        raise OmnibusError(
+            f"{context} image source cannot be resolved: {candidate}"
+        ) from error
+    if not resolved.is_relative_to(root.resolve()):
+        raise OmnibusError(f"{context} image source escapes its work root: {candidate}")
+    return candidate
+
+
 def _manuscript_dir(project_root: Path) -> Path:
     """A work's configured manuscript directory, docs-first when both exist.
 
@@ -478,6 +522,7 @@ def retarget_figures(text: str) -> tuple[str, int]:
             basename = _source_figure_basename(target)
             if basename is None:
                 return match.group()
+            _require_plate_basename(target, basename, context="source")
             count[0] += 1
             return _embed_destination(match, VOLUME_FIGURE_PREFIX + basename)
 
@@ -1249,6 +1294,9 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
         for target in collect_embeds(path.read_text(encoding="utf-8")):
             basename = _source_figure_basename(target)
             if basename is not None:
+                basename = _require_plate_basename(
+                    target, basename, context=str(path.relative_to(root))
+                )
                 embedded.add(root / "output" / "figures" / basename)
     cover_image: Path | None = None
     if source_config:
@@ -1257,21 +1305,36 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
             m = re.search(r"^    image:\s*(.*)$", cover_text, flags=re.MULTILINE)
             if m:
                 raw_img = _yaml_scalar(m.group(1))
-                for candidate in (
-                    manuscript / raw_img,
-                    root / raw_img,
-                    root / "output" / raw_img,
-                ):
-                    if candidate.is_file():
-                        raster = candidate.with_suffix(".png")
-                        cover_image = (
-                            raster
-                            if frontmatter
-                            and candidate.suffix == ".svg"
-                            and raster.is_file()
-                            else candidate
+                if raw_img:
+                    configured = Path(raw_img)
+                    if configured.is_absolute():
+                        raise OmnibusError(
+                            f"{entry.id} cover image must be relative to its work "
+                            f"root: {raw_img!r}"
                         )
-                        break
+                    for candidate in (
+                        manuscript / raw_img,
+                        root / raw_img,
+                        root / "output" / raw_img,
+                    ):
+                        if not _contains_candidate(root, candidate):
+                            if candidate.exists():
+                                raise OmnibusError(
+                                    f"{entry.id} cover image escapes its work root: "
+                                    f"{raw_img!r}"
+                                )
+                            continue
+                        if candidate.is_file():
+                            raster = candidate.with_suffix(".png")
+                            cover_image = (
+                                raster
+                                if frontmatter
+                                and candidate.suffix == ".svg"
+                                and raster.is_file()
+                                and _contains_candidate(root, raster)
+                                else candidate
+                            )
+                            break
     return SourcePaper(
         entry=entry,
         root=root,
@@ -1790,17 +1853,20 @@ def gather_figures(papers: Sequence[SourcePaper]) -> dict[str, Path]:
     owners: dict[str, str] = {}
     for paper in papers:
         for path in paper.figures:
+            source = _contained_image_source(
+                paper.root, path, context=f"{paper.entry.id} plate"
+            )
             previous = owners.get(path.name)
             if previous is not None:
                 raise OmnibusError(
                     f"plate basename {path.name!r} is shipped by both {previous} "
                     f"and {paper.entry.id}; one would silently overwrite the other"
                 )
-            if not path.is_file():
+            if not source.is_file():
                 raise OmnibusError(
                     f"{paper.entry.id} embeds {path.name!r}, which is not at {path}"
                 )
-            gathered[path.name] = path
+            gathered[path.name] = source
             owners[path.name] = paper.entry.id
     return gathered
 
@@ -2119,7 +2185,11 @@ def assemble(
                     f"plate basename {name!r} is claimed by both a generated cover "
                     "and another volume image"
                 )
-            cover_map[name] = paper.cover_image
+            cover_map[name] = _contained_image_source(
+                paper.root,
+                paper.cover_image,
+                context=f"{paper.entry.id} cover",
+            )
     # Cover copies share the same ownership check as all native plates.
     for paper in papers:
         if (
@@ -2220,6 +2290,12 @@ def assemble(
         for name, source in sorted(all_embeds.items())
         if (plates / name).resolve() != source.resolve()
     ]
+    work_roots = tuple(paper.root.resolve() for paper in papers if paper.present)
+    for name, source in to_copy:
+        if not any(source.resolve().is_relative_to(root) for root in work_roots):
+            raise OmnibusError(
+                f"volume image source {source} for {name!r} escapes every work root"
+            )
     copied = sum(name in figures for name, _ in to_copy) if write else 0
 
     report = AssemblyReport(

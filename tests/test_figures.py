@@ -990,6 +990,40 @@ def test_a_rasterizer_that_fails_refuses_the_build(tmp_path: Path) -> None:
     assert not pngs, f"a failed rasterization left {pngs} behind"
 
 
+def test_a_failed_rebuild_preserves_the_previous_complete_set(
+    tmp_path: Path,
+) -> None:
+    """A mid-run rasterizer failure must not mix two builds in one directory."""
+    root = tmp_path / "root"
+    with environment_override(RSVG_ENV_VAR, str(write_rasterizer(tmp_path))):
+        produced = build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+    figures = root / "output" / "figures"
+    before = {path.name: path.read_bytes() for path in sorted(figures.iterdir())}
+
+    failing = str(write_rasterizer(tmp_path, exit_code=1))
+    with environment_override(RSVG_ENV_VAR, failing):
+        with pytest.raises(RuntimeError):
+            build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+
+    after = {path.name: path.read_bytes() for path in sorted(figures.iterdir())}
+    assert after == before
+    assert sorted(path.name for path in figures.iterdir()) == sorted(
+        path.name for path in produced
+    )
+    assert sorted(path.name for path in (root / "output").iterdir()) == ["figures"]
+
+
+def test_a_failed_first_build_leaves_no_partial_or_staged_set(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    failing = str(write_rasterizer(tmp_path, exit_code=1))
+    with environment_override(RSVG_ENV_VAR, failing):
+        with pytest.raises(RuntimeError):
+            build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+    assert not (root / "output" / "figures").exists()
+    leftovers = sorted((root / "output").iterdir())
+    assert leftovers == [], f"a failed build left {leftovers} behind"
+
+
 def test_an_executable_named_by_absolute_path_is_honored(tmp_path: Path) -> None:
     """The override takes a path, not only a name on PATH."""
     root = tmp_path / "root"

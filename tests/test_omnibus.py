@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -397,6 +398,50 @@ def test_plates_with_distinct_basenames_are_all_gathered(tmp_path: Path) -> None
     papers = discover_papers(base, declaration("one", "two"), wrapper_entry("three", 3))
     gathered = gather_figures([paper for paper in papers if paper.present])
     assert sorted(gathered) == ["a.png", "b.png", "c.png"]
+
+
+def test_an_embed_that_escapes_its_work_root_is_refused(tmp_path: Path) -> None:
+    base = tmp_path / "works"
+    base.mkdir(parents=True)
+    (base / "secret.txt").write_text("TOP SECRET", encoding="utf-8")
+    write_paper(
+        base,
+        "one",
+        sections={"00_a.md": "# A\n\n![x](../../output/figures/../../../secret.txt)\n"},
+    )
+    with pytest.raises(OmnibusError) as error:
+        discover_paper(declaration("one")[0], base)
+    assert "plain basename" in str(error.value)
+
+
+def test_gather_figures_refuses_a_plate_that_escapes_its_work_root(
+    tmp_path: Path,
+) -> None:
+    base = tmp_path / "works"
+    write_paper(base, "one")
+    outside = base / "secret.png"
+    outside.write_bytes(PNG_BYTES)
+    paper = discover_paper(declaration("one")[0], base)
+    with pytest.raises(OmnibusError) as error:
+        gather_figures([replace(paper, figures=(outside,))])
+    assert "escapes its work root" in str(error.value)
+
+
+def test_a_cover_image_that_escapes_its_work_root_is_refused(tmp_path: Path) -> None:
+    base = tmp_path / "works"
+    base.mkdir(parents=True)
+    (base / "secret.png").write_bytes(PNG_BYTES)
+    write_paper(
+        base,
+        "one",
+        config=(
+            "paper:\n  title: 'One'\n  version: '1.0'\n"
+            "  cover:\n    image: '../../secret.png'\n"
+        ),
+    )
+    with pytest.raises(OmnibusError) as error:
+        discover_paper(declaration("one")[0], base)
+    assert "escapes its work root" in str(error.value)
 
 
 def test_a_work_reports_only_the_plates_it_embeds(tmp_path: Path) -> None:
