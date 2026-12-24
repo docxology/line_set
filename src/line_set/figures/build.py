@@ -29,8 +29,10 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import shutil
 import subprocess
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -230,6 +232,22 @@ def _pinned_evidence(
     return PinnedEvidence(reading, enum_classes, declared_members)
 
 
+def _publish_staged_figures(staging: Path, figure_dir: Path) -> None:
+    """Swap a complete staged set into place, restoring the old one on failure."""
+    backup: Path | None = None
+    if figure_dir.exists():
+        backup = figure_dir.parent / f".figures-previous-{secrets.token_hex(8)}"
+        figure_dir.rename(backup)
+    try:
+        staging.rename(figure_dir)
+    except OSError:
+        if backup is not None and not figure_dir.exists():
+            backup.rename(figure_dir)
+        raise
+    if backup is not None:
+        shutil.rmtree(backup)
+
+
 def build_figures(
     project_root: Path | None = None,
     *,
@@ -269,35 +287,45 @@ def build_figures(
         f"{plate.name}.{suffix}" for plate in plates for suffix in ("svg", "png")
     ) + ("set_registry.json", "figure_registry.json")
     figure_dir = _check_output_paths(root, names)
-    figure_dir.mkdir(parents=True, exist_ok=True)
+    figure_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".figures-staging-", dir=figure_dir.parent))
 
     produced: list[Path] = []
     metadata: list[dict[str, str]] = []
-    for plate in plates:
-        svg_path = figure_dir / f"{plate.name}.svg"
-        png_path = figure_dir / f"{plate.name}.png"
-        svg_path.write_text(plate.render(), encoding="utf-8")
-        _rasterize(executable, svg_path, png_path, plate.name)
-        produced.extend([png_path, svg_path])
-        metadata.append(
-            {
-                "label": plate.label,
-                "filename": svg_path.name if plate.svg_primary else png_path.name,
-                "caption": plate.caption,
-                "alt_text": plate.alt,
-                "source": plate.source,
-                "generated_by": BUILD_PROVENANCE,
-                "format": (
-                    "Deterministic SVG"
-                    if plate.svg_primary
-                    else "PNG rasterized from deterministic SVG"
-                ),
-                "source_digest": source_digest,
-            }
-        )
-    produced.append(_write_set_registry(figure_dir, lines, shared))
-    produced.append(
-        _write_figure_registry(figure_dir, metadata, lines, shared, reading)
+    try:
+        for plate in plates:
+            svg_path = staging / f"{plate.name}.svg"
+            png_path = staging / f"{plate.name}.png"
+            svg_path.write_text(plate.render(), encoding="utf-8")
+            _rasterize(executable, svg_path, png_path, plate.name)
+            produced.extend([figure_dir / png_path.name, figure_dir / svg_path.name])
+            metadata.append(
+                {
+                    "label": plate.label,
+                    "filename": svg_path.name if plate.svg_primary else png_path.name,
+                    "caption": plate.caption,
+                    "alt_text": plate.alt,
+                    "source": plate.source,
+                    "generated_by": BUILD_PROVENANCE,
+                    "format": (
+                        "Deterministic SVG"
+                        if plate.svg_primary
+                        else "PNG rasterized from deterministic SVG"
+                    ),
+                    "source_digest": source_digest,
+                }
+            )
+        _write_set_registry(staging, lines, shared)
+        _write_figure_registry(staging, metadata, lines, shared, reading)
+        _publish_staged_figures(staging, figure_dir)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    produced.extend(
+        [
+            figure_dir / "set_registry.json",
+            figure_dir / "figure_registry.json",
+        ]
     )
     return produced
 

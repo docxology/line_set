@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Install librsvg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+      - name: Sync dependencies
+        run: uv sync --locked
+      - name: Create empty sibling directory
+        run: mkdir -p "$RUNNER_TEMP/empty-siblings"
+      - name: Test
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
+        run: uv run pytest tests/ --cov=src --cov-branch --cov-report=term-missing
+      - name: Lint
+        run: uv run ruff check src tests scripts
+      - name: Format check
+        run: uv run ruff format --check src tests scripts
+      - name: Type check
+        run: uv run mypy src/line_set
+      - name: Registry invariants
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
+        run: uv run python scripts/check_registry.py
+      - name: Formalism ledger is current
+        run: |
+          uv run python scripts/gen_formalism_ledger.py
+          git diff --exit-code -- data/formalism_claim_ledger.json
+      - name: Build figures
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
+        run: uv run python scripts/build_figures.py

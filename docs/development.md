@@ -18,6 +18,13 @@ uv run python scripts/build_figures.py
 The coverage floor is configured in `pyproject.toml`; read it there rather than
 from a number restated in prose.
 
+A repository-owned GitHub Actions workflow, `.github/workflows/ci.yml`, runs the
+same gates for pull requests and pushes to `main`: dependency sync from the
+lockfile, the test suite with coverage, Ruff lint and formatting, mypy,
+`scripts/check_registry.py`, the formalism ledger check, and the figure build.
+It installs `rsvg-convert` and points `LINE_SET_SIBLINGS` at an empty directory
+so the sibling-free contract is what CI exercises.
+
 Ruff is configured locally at the package's Python floor, using its standalone
 default syntax/logic checks. A surrounding collection's lint policy is not an
 implicit dependency of this repository. Formatting remains a separate check.
