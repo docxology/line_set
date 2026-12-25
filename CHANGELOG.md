@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — 2026-12-25 — source-relative manuscript figures
+
+- Accept manuscript-relative `figures/<basename>` and `./figures/<basename>`
+  embeds in the omnibus, resolving tracked source plates beside each sibling
+  manuscript and retargeting them into the compiled volume's `../figures/`
+  directory.
+- Derive accessible mirror records from an exact source-registry record, adapt
+  a unique same-stem record to the gathered SVG basename, or use the active
+  embed's label and nonblank alt text when no output registry exists.
+  Canonicalize older registry `alt` fields to `alt_text` without editing the
+  source files.
+- Keep non-basename targets refused and document the tracked-source route.
+
 ## 0.9.1 (2026-12-11)
 
 - Generate an SVG cover and three opening plates from the declared instruments,

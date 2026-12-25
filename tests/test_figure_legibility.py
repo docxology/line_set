@@ -297,9 +297,7 @@ def test_a_planted_cover_fraction_measures_and_flags_the_configured_cover(
         _CONFIG.format(fraction=0.92)
         .replace(
             '  title: "Planted"\n',
-            '  title: "Planted"\n'
-            "  cover:\n"
-            '    image: "../output/figures/cover.svg"\n',
+            '  title: "Planted"\n  cover:\n    image: "../output/figures/cover.svg"\n',
         )
         .replace(
             "metadata:",

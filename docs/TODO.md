@@ -74,6 +74,17 @@ These are not represented anywhere as hidden features:
 
 ## Log
 
+- 2026-12-25 — source-relative manuscript figures. Accepted tracked
+  `figures/<basename>` (and `./figures/<basename>`) embeds in the omnibus,
+  resolving each plate beside its manuscript and retargeting it into the
+  compiled `../figures/` directory. Accessible mirror records come from an
+  exact source-registry entry, a unique same-stem record adapted to the
+  gathered basename, or the active embed's label and nonblank alt text when no
+  output registry exists; older registry `alt` fields are canonicalized to
+  `alt_text` without editing source files. Added path-safety, mapping, copying,
+  and registry-adaptation regressions. This entry records static changes only;
+  no pinned reading, release version, or render evidence was refreshed.
+
 - 2026-12-24 — static hardening pass. Reconciled sibling DOI metadata across
   `CITATION.cff`, `.zenodo.json`, and `docs/publication.md` (verified archive
   DOIs for Silver, Blue, and Green; verified historical companion DOIs for
