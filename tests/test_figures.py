@@ -35,6 +35,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -875,6 +876,21 @@ def test_two_builds_on_different_dates_are_still_byte_identical(
             }
         )
     assert bodies[0] == bodies[1]
+
+
+def test_published_figures_directory_is_shared_readable_on_build_and_rebuild(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "root"
+    with environment_override(RSVG_ENV_VAR, str(write_rasterizer(tmp_path))):
+        build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+    figures = root / "output" / "figures"
+    assert stat.S_IMODE(figures.stat().st_mode) == 0o755
+
+    figures.chmod(0o750)
+    with environment_override(RSVG_ENV_VAR, str(write_rasterizer(tmp_path))):
+        build_figures(root, resolver=canned_resolver({}), as_of=PLANTED_DATE)
+    assert stat.S_IMODE(figures.stat().st_mode) == 0o750
 
 
 def test_the_figure_registry_binds_to_the_declaration_it_was_built_from(

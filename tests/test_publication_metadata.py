@@ -10,12 +10,13 @@ import json
 import re
 from pathlib import Path
 
-from line_set import __version__
+from line_set import SET_VERSION, __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 CITATION = ROOT / "CITATION.cff"
 ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
+ARCHITECTURE = ROOT / "docs" / "assets" / "architecture-overview.svg"
 LICENSE = ROOT / "LICENSE"
 
 SELF = "line_set"
@@ -55,6 +56,11 @@ def test_the_four_version_statements_agree() -> None:
     assert _cff_field("version") == __version__
     assert zenodo["version"] == __version__
     assert _config_paper_version() == __version__
+
+
+def test_the_architecture_overview_names_the_current_edition() -> None:
+    text = ARCHITECTURE.read_text(encoding="utf-8")
+    assert f"v{__version__} · set {SET_VERSION}" in text
 
 
 def test_the_citation_names_this_repository_exactly() -> None:

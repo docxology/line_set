@@ -31,6 +31,7 @@ import json
 import os
 import secrets
 import shutil
+import stat
 import subprocess
 import tempfile
 from datetime import date
@@ -234,6 +235,11 @@ def _pinned_evidence(
 
 def _publish_staged_figures(staging: Path, figure_dir: Path) -> None:
     """Swap a complete staged set into place, restoring the old one on failure."""
+    if figure_dir.exists():
+        staging.chmod(stat.S_IMODE(figure_dir.stat().st_mode))
+    else:
+        staged_mode = stat.S_IMODE(staging.stat().st_mode)
+        staging.chmod(staged_mode | 0o055)
     backup: Path | None = None
     if figure_dir.exists():
         backup = figure_dir.parent / f".figures-previous-{secrets.token_hex(8)}"
