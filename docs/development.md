@@ -194,7 +194,8 @@ show absent packages. The opening roster and reader plates come from the
 declaration and reader definitions, and the evidence plate uses the dated
 public reading.
 
-Install Python 3.14, uv, `rsvg-convert`, Pandoc with a matching
+Install Python 3.11 or newer (CI exercises every declared interpreter from 3.11
+through 3.14), uv, `rsvg-convert`, Pandoc with a matching
 `pandoc-crossref`, XeLaTeX with its packages, and BibTeX on `PATH`. The recipe uses the [qualified Template revision](https://github.com/docxology/template/commit/9a258000e7d762e77f554fe416d1aa21f269d7ee).
 Run from the root of an isolated Line Set worktree.
 
