@@ -78,22 +78,40 @@ references:
     doi: "10.5281/zenodo.21754240"
   - type: software
     title: "black_line"
+    version: "0.4.1"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
         orcid: "https://orcid.org/0000-0001-6232-9096"
     repository-code: "https://github.com/docxology/black_line"
-    notes: "line — how I try to do strong work (declaration coverage)"
+    notes: "line — how I try to do strong work (declaration coverage); verified historical archive of version 0.4.1."
     doi: "10.5281/zenodo.22833503"
   - type: software
+    title: "black_line (historical archive)"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/black_line"
+    notes: "Earlier historical manuscript edition; superseded in active citation by the verified 0.4.1 archive."
+    doi: "10.5281/zenodo.21754236"
+  - type: software
     title: "golden_line"
+    version: "0.4.1"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
         orcid: "https://orcid.org/0000-0001-6232-9096"
     repository-code: "https://github.com/docxology/golden_line"
-    notes: "line — what is worth reaching toward (directional readings)"
+    notes: "line — what is worth reaching toward (directional readings); verified historical archive of version 0.4.1."
     doi: "10.5281/zenodo.22833506"
+  - type: software
+    title: "golden_line (historical archive)"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/golden_line"
+    notes: "Earlier historical manuscript edition; superseded in active citation by the verified 0.4.1 archive."
+    doi: "10.5281/zenodo.21754238"
   - type: software
     title: "white_line"
     authors:
@@ -105,20 +123,49 @@ references:
     doi: "10.5281/zenodo.21754242"
   - type: software
     title: "witness_register"
+    version: "0.1.1"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
         orcid: "https://orcid.org/0000-0001-6232-9096"
     repository-code: "https://github.com/docxology/witness_register"
-    notes: "companion beside the set — co-registration without aggregation"
+    notes: "companion beside the set — co-registration without aggregation; verified historical archive of version 0.1.1."
     doi: "10.5281/zenodo.22833511"
   - type: software
+    title: "witness_register (historical archive)"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/witness_register"
+    notes: "Earlier historical manuscript edition; superseded in active citation by the verified 0.1.1 archive."
+    doi: "10.5281/zenodo.21754246"
+  - type: software
     title: "silver_line"
+    version: "0.5.0"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
     repository-code: "https://github.com/docxology/silver_line"
-    notes: "Memory and succession; repository access is independent of membership."
+    notes: "Memory and succession; repository access is independent of membership. Verified source archive of version 0.5.0."
+    doi: "10.5281/zenodo.24124425"
+  - type: software
+    title: "silver_line (historical archive)"
+    version: "0.4.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/silver_line"
+    notes: "Historical source archive of version 0.4.0; not the current edition."
+    doi: "10.5281/zenodo.24069439"
+  - type: software
+    title: "silver_line (historical archive)"
+    version: "0.1.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/silver_line"
+    notes: "Historical working paper of version 0.1.0; not the current edition."
+    doi: "10.5281/zenodo.22833486"
   - type: software
     title: "violet_line"
     authors:
@@ -136,18 +183,58 @@ references:
     doi: "10.5281/zenodo.25069476"
   - type: software
     title: "blue_line"
+    version: "0.3.2"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
     repository-code: "https://github.com/docxology/blue_line"
-    notes: "Stewardship of maintained commitments."
+    notes: "Stewardship of maintained commitments. Verified source archive of version 0.3.2."
+    doi: "10.5281/zenodo.24124418"
+  - type: software
+    title: "blue_line (historical archive)"
+    version: "0.3.1"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/blue_line"
+    notes: "Historical source archive of version 0.3.1; not the current edition."
+    doi: "10.5281/zenodo.24069451"
+  - type: software
+    title: "blue_line (historical archive)"
+    version: "0.1.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/blue_line"
+    notes: "Historical working paper of version 0.1.0; not the current edition."
+    doi: "10.5281/zenodo.22833490"
   - type: software
     title: "green_line"
+    version: "0.5.0"
     authors:
       - family-names: "Friedman"
         given-names: "Daniel Ari"
     repository-code: "https://github.com/docxology/green_line"
-    notes: "Capacity under development, not competence certification."
+    notes: "Capacity under development, not competence certification. Verified source archive of version 0.5.0."
+    doi: "10.5281/zenodo.24124419"
+  - type: software
+    title: "green_line (historical archive)"
+    version: "0.4.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/green_line"
+    notes: "Historical source archive of version 0.4.0; not the current edition."
+    doi: "10.5281/zenodo.24069457"
+  - type: software
+    title: "green_line (historical archive)"
+    version: "0.1.0"
+    authors:
+      - family-names: "Friedman"
+        given-names: "Daniel Ari"
+    repository-code: "https://github.com/docxology/green_line"
+    notes: "Historical working paper of version 0.1.0; not the current edition."
+    doi: "10.5281/zenodo.22833492"
   - type: software
     title: "copper_line"
     authors:

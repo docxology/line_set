@@ -55,6 +55,24 @@ SKIPPED_DIRS: frozenset[str] = frozenset(
 #: An inline markdown link or image target, with any title string dropped.
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+\"[^\"]*\")?\s*\)")
 
+#: A CommonMark angle-bracket autolink.
+AUTOLINK_RE = re.compile(r"<(https?://[^>\s]+)>")
+
+#: The ten declared LINE_SET repository URLs plus the companion.
+REPOSITORY_URLS = (
+    "https://github.com/docxology/red_line",
+    "https://github.com/docxology/black_line",
+    "https://github.com/docxology/golden_line",
+    "https://github.com/docxology/white_line",
+    "https://github.com/docxology/silver_line",
+    "https://github.com/docxology/violet_line",
+    "https://github.com/docxology/blue_line",
+    "https://github.com/docxology/green_line",
+    "https://github.com/docxology/copper_line",
+    "https://github.com/docxology/iron_line",
+    "https://github.com/docxology/witness_register",
+)
+
 #: Targets that are not paths at all.
 NON_PATH_PREFIXES: tuple[str, ...] = ("http://", "https://", "mailto:", "#")
 
@@ -76,7 +94,7 @@ def markdown_files() -> tuple[Path, ...]:
 
 
 def link_targets(text: str) -> tuple[str, ...]:
-    """Every inline link target outside a fenced block, in order.
+    """Every inline link and autolink target outside a fenced block, in order.
 
     Fenced blocks are excluded because a path inside one is being shown, not
     followed — the render recipes in ``docs/development.md`` name directories
@@ -87,8 +105,13 @@ def link_targets(text: str) -> tuple[str, ...]:
     for line, fenced in zip(text.splitlines(), marks, strict=True):
         if fenced:
             continue
-        for match in LINK_RE.finditer(line):
-            targets.append(match.group(1).strip("<>"))
+        links = list(LINK_RE.finditer(line))
+        inline_spans = [(match.start(), match.end()) for match in links]
+        found = [(match.start(), match.group(1).strip("<>")) for match in links]
+        for match in AUTOLINK_RE.finditer(line):
+            if not any(left <= match.start() < right for left, right in inline_spans):
+                found.append((match.start(), match.group(1)))
+        targets.extend(target for _, target in sorted(found))
     return tuple(targets)
 
 
@@ -157,9 +180,11 @@ def test_the_link_scan_reads_targets_and_leaves_fenced_paths_alone() -> None:
     text = (
         "See [a doc](docs/a.md) and [an anchor](#sec:x).\n"
         "![Plate.](../output/figures/p.png){#fig:p width=100%}\n"
+        "<https://example.org/autolink> and [wrapped](<https://example.org/wrapped>).\n"
         "```bash\n"
         "cd /wherever/you/cloned/template\n"
         "see [shown, not followed](docs/inside_a_fence.md)\n"
+        "<https://example.org/fenced>\n"
         "```\n"
         '[titled](docs/b.md "A title")\n'
     )
@@ -167,6 +192,8 @@ def test_the_link_scan_reads_targets_and_leaves_fenced_paths_alone() -> None:
         "docs/a.md",
         "#sec:x",
         "../output/figures/p.png",
+        "https://example.org/autolink",
+        "https://example.org/wrapped",
         "docs/b.md",
     )
 
@@ -221,8 +248,8 @@ def test_the_external_urls_are_a_short_and_deliberate_list() -> None:
     )
     assert urls, "the sibling works are cited by URL; an empty list means they are not"
     assert all(url.startswith("https://") for url in urls), urls
-    for sibling in ("red_line", "black_line", "golden_line", "white_line"):
-        assert f"https://github.com/docxology/{sibling}" in urls, sibling
+    for repository in REPOSITORY_URLS:
+        assert repository in urls, repository
 
 
 def test_a_target_that_is_not_a_path_is_not_treated_as_one() -> None:

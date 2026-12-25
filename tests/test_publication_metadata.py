@@ -16,11 +16,69 @@ ROOT = Path(__file__).resolve().parents[1]
 CITATION = ROOT / "CITATION.cff"
 ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
+PUBLICATION = ROOT / "docs" / "publication.md"
 ARCHITECTURE = ROOT / "docs" / "assets" / "architecture-overview.svg"
 LICENSE = ROOT / "LICENSE"
 
 SELF = "line_set"
-SIBLINGS = ("red_line", "black_line", "golden_line", "white_line", "witness_register")
+
+#: Canonical public repository URL for every declared work and the companion.
+SIBLING_URLS = {
+    "red_line": "https://github.com/docxology/red_line",
+    "black_line": "https://github.com/docxology/black_line",
+    "golden_line": "https://github.com/docxology/golden_line",
+    "white_line": "https://github.com/docxology/white_line",
+    "witness_register": "https://github.com/docxology/witness_register",
+    "silver_line": "https://github.com/docxology/silver_line",
+    "violet_line": "https://github.com/docxology/violet_line",
+    "blue_line": "https://github.com/docxology/blue_line",
+    "green_line": "https://github.com/docxology/green_line",
+    "copper_line": "https://github.com/docxology/copper_line",
+    "iron_line": "https://github.com/docxology/iron_line",
+}
+
+#: Verified earlier or archive DOI asserted for each sibling across all three
+#: metadata files. These identify the edition named, not a later checkout.
+SIBLING_DOIS = {
+    "red_line": "10.5281/zenodo.21754240",
+    "black_line": "10.5281/zenodo.22833503",
+    "golden_line": "10.5281/zenodo.22833506",
+    "white_line": "10.5281/zenodo.21754242",
+    "witness_register": "10.5281/zenodo.22833511",
+    "silver_line": "10.5281/zenodo.24124425",
+    "violet_line": "10.5281/zenodo.25069476",
+    "blue_line": "10.5281/zenodo.24124418",
+    "green_line": "10.5281/zenodo.24124419",
+    "copper_line": "10.5281/zenodo.25069691",
+    "iron_line": "10.5281/zenodo.25069693",
+}
+
+#: Earlier sibling editions retained only as clearly historical references.
+HISTORICAL_SIBLING_DOIS = {
+    "black_line": ("10.5281/zenodo.21754236",),
+    "golden_line": ("10.5281/zenodo.21754238",),
+    "witness_register": ("10.5281/zenodo.21754246",),
+    "silver_line": (
+        "10.5281/zenodo.24069439",
+        "10.5281/zenodo.22833486",
+    ),
+    "blue_line": (
+        "10.5281/zenodo.24069451",
+        "10.5281/zenodo.22833490",
+    ),
+    "green_line": (
+        "10.5281/zenodo.24069457",
+        "10.5281/zenodo.22833492",
+    ),
+}
+
+#: line_set's own retained source-archive references in CITATION.cff.
+LINE_SET_ARCHIVE_DOIS = {
+    "10.5281/zenodo.25071244",
+    "10.5281/zenodo.24124421",
+    "10.5281/zenodo.24069475",
+    "10.5281/zenodo.22833507",
+}
 
 
 #: A DOI as the registries publish them.
@@ -47,6 +105,31 @@ def _cff_field(name: str) -> str:
         if match:
             return match.group(1)
     raise AssertionError(f"{name} not found in CITATION.cff")
+
+
+def _citation_references() -> list[str]:
+    """Each reference block in CITATION.cff, in file order."""
+    _, references = CITATION.read_text(encoding="utf-8").split("references:\n", 1)
+    return [block for block in references.split("  - type:") if block.strip()]
+
+
+def _zenodo_dois() -> set[str]:
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    return {
+        item["identifier"]
+        for item in zenodo["related_identifiers"]
+        if item.get("scheme") == "doi"
+    }
+
+
+def _publication_rows() -> dict[str, str]:
+    """Map each sibling row in the publication table to its full line."""
+    rows: dict[str, str] = {}
+    for line in PUBLICATION.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^\| `([^`]+)` \|", line)
+        if match:
+            rows[match.group(1)] = line
+    return rows
 
 
 def test_the_four_version_statements_agree() -> None:
@@ -101,10 +184,40 @@ def test_retained_citation_cohort_uses_canonical_urls() -> None:
     citation = CITATION.read_text(encoding="utf-8")
     zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
     identifiers = {item["identifier"] for item in zenodo["related_identifiers"]}
-    for sibling in SIBLINGS:
-        url = f"https://github.com/docxology/{sibling}"
+    rows = _publication_rows()
+    for sibling, url in SIBLING_URLS.items():
         assert f'repository-code: "{url}"' in citation, sibling
         assert url in identifiers, sibling
+        assert url in rows[sibling], sibling
+
+
+def test_sibling_dois_agree_across_citation_zenodo_and_publication() -> None:
+    """One verified DOI per sibling, consistent across all three metadata files."""
+
+    citation_dois = set(DOI_PATTERN.findall("\n".join(_citation_references())))
+    expected = set(SIBLING_DOIS.values())
+    historical = {doi for dois in HISTORICAL_SIBLING_DOIS.values() for doi in dois}
+    assert _zenodo_dois() == expected
+    for sibling, doi in SIBLING_DOIS.items():
+        assert doi in citation_dois, sibling
+        row_dois = set(DOI_PATTERN.findall(_publication_rows()[sibling]))
+        assert row_dois == {doi}, (sibling, sorted(row_dois))
+    assert citation_dois == expected | historical | LINE_SET_ARCHIVE_DOIS
+
+
+def test_historical_sibling_dois_are_labeled_historical() -> None:
+    """Older sibling identifiers remain as clearly historical references."""
+
+    references = _citation_references()
+    publication = PUBLICATION.read_text(encoding="utf-8")
+    for sibling, dois in HISTORICAL_SIBLING_DOIS.items():
+        for doi in dois:
+            matching = [block for block in references if doi in block]
+            assert matching, (sibling, doi)
+            labeled = any("historical" in block.lower() for block in matching)
+            assert labeled, (sibling, doi)
+            assert doi in publication, (sibling, doi)
+            assert doi not in _zenodo_dois(), (sibling, doi)
 
 
 def test_the_license_declares_both_halves() -> None:

@@ -85,16 +85,6 @@
       "scheme": "url"
     },
     {
-      "identifier": "10.5281/zenodo.21754236",
-      "relation": "cites",
-      "scheme": "doi"
-    },
-    {
-      "identifier": "10.5281/zenodo.21754238",
-      "relation": "cites",
-      "scheme": "doi"
-    },
-    {
       "identifier": "10.5281/zenodo.21754240",
       "relation": "cites",
       "scheme": "doi"
@@ -105,7 +95,32 @@
       "scheme": "doi"
     },
     {
-      "identifier": "10.5281/zenodo.21754246",
+      "identifier": "10.5281/zenodo.22833503",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.22833506",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.22833511",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24124418",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24124419",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24124425",
       "relation": "cites",
       "scheme": "doi"
     },
@@ -125,5 +140,5 @@
       "scheme": "doi"
     }
   ],
-  "notes": "The Collected Volume is the display title for this software-source citation. Source edition 0.9.1 adds a vector opening atlas to the standalone wrapper, The Line Set: Holding Instruments Apart. It carries the original ten-producer reading from 0.9.0 / 10.5281/zenodo.25071244. Earlier source archives are 0.8.0 / 10.5281/zenodo.24124421, 0.7.0 / 10.5281/zenodo.24069475, and 0.2.0 / 10.5281/zenodo.22833507."
+  "notes": "The Collected Volume is the display title for this software-source citation. Source edition 0.9.1 adds a vector opening atlas to the standalone wrapper, The Line Set: Holding Instruments Apart. It carries the original ten-producer reading from 0.9.0 / 10.5281/zenodo.25071244. Earlier source archives are 0.8.0 / 10.5281/zenodo.24124421, 0.7.0 / 10.5281/zenodo.24069475, and 0.2.0 / 10.5281/zenodo.22833507. Sibling DOI references name the verified earlier or archive editions; superseded companion references remain historical in CITATION.cff and docs/publication.md."
 }

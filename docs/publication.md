@@ -39,8 +39,8 @@ Earlier source ZIPs include [0.8.0](https://doi.org/10.5281/zenodo.24124421) and
 The **0.2.0** archive keeps its
 published title, *The Line Set: Holding Instruments Apart*, and DOI
 <https://doi.org/10.5281/zenodo.22833507>. The citation file retains all
-four historical references. The manuscript config identifies v0.9.0 as
-the latest verified source ZIP listed here.
+four of its own historical source references. The manuscript config identifies
+v0.9.0 as the latest verified source ZIP listed here.
 
 `CITATION.cff` carries the citation metadata in machine-readable form, and
 `.zenodo.json` carries the deposit metadata. The version declarations are
@@ -91,23 +91,32 @@ than a runtime dependency between instruments. The membership is declared in
 `src/line_set/registry.py`; this table is a citation convenience and does not
 define it.
 
-The DOI column gives earlier bibliographic references and the verified
-working-paper editions for Violet, Copper, and Iron. The [producer pins](releases/evidence/producer-pins-v0.9.0.json)
+The DOI column names the verified earlier or archive edition for each work
+where one is asserted; it names that edition, not a later source checkout. The
+[producer pins](releases/evidence/producer-pins-v0.9.0.json)
 identify the exact software sources used by the current reading.
 
 | Work | Role | Repository | DOI |
 | --- | --- | --- | --- |
 | `red_line` | line — what I refuse (personal security boundary) | <https://github.com/docxology/red_line> | `https://doi.org/10.5281/zenodo.21754240` |
-| `black_line` | line — how I try to do strong work (declaration coverage) | <https://github.com/docxology/black_line> | `https://doi.org/10.5281/zenodo.21754236` |
-| `golden_line` | line — what is worth reaching toward (directional readings) | <https://github.com/docxology/golden_line> | `https://doi.org/10.5281/zenodo.21754238` |
+| `black_line` | line — how I try to do strong work (declaration coverage) | <https://github.com/docxology/black_line> | `https://doi.org/10.5281/zenodo.22833503` |
+| `golden_line` | line — what is worth reaching toward (directional readings) | <https://github.com/docxology/golden_line> | `https://doi.org/10.5281/zenodo.22833506` |
 | `white_line` | line — what is absent, withheld, or unknowable (absence ledger) | <https://github.com/docxology/white_line> | `https://doi.org/10.5281/zenodo.21754242` |
-| `witness_register` | companion beside the set — co-registration without aggregation | <https://github.com/docxology/witness_register> | `https://doi.org/10.5281/zenodo.21754246` |
-| `silver_line` | memory and succession | <https://github.com/docxology/silver_line> | Not asserted here |
+| `witness_register` | companion beside the set — co-registration without aggregation | <https://github.com/docxology/witness_register> | `https://doi.org/10.5281/zenodo.22833511` |
+| `silver_line` | memory and succession | <https://github.com/docxology/silver_line> | <https://doi.org/10.5281/zenodo.24124425> |
 | `violet_line` | consent records | <https://github.com/docxology/violet_line> | <https://doi.org/10.5281/zenodo.25069476> |
-| `blue_line` | continuing stewardship | <https://github.com/docxology/blue_line> | Not asserted here |
-| `green_line` | capacity under development | <https://github.com/docxology/green_line> | Not asserted here |
+| `blue_line` | continuing stewardship | <https://github.com/docxology/blue_line> | <https://doi.org/10.5281/zenodo.24124418> |
+| `green_line` | capacity under development | <https://github.com/docxology/green_line> | <https://doi.org/10.5281/zenodo.24124419> |
 | `copper_line` | finite-resource arithmetic and burden attribution | <https://github.com/docxology/copper_line> | <https://doi.org/10.5281/zenodo.25069691> |
 | `iron_line` | scenario-bound recorded recovery comparisons | <https://github.com/docxology/iron_line> | <https://doi.org/10.5281/zenodo.25069693> |
+
+Superseded companion references remain historical in `CITATION.cff`:
+`black_line` `10.5281/zenodo.21754236`, `golden_line` `10.5281/zenodo.21754238`,
+and `witness_register` `10.5281/zenodo.21754246` are earlier manuscript
+editions. The older source archives are `silver_line` 0.4.0
+`10.5281/zenodo.24069439` and 0.1.0 `10.5281/zenodo.22833486`; `blue_line`
+0.3.1 `10.5281/zenodo.24069451` and 0.1.0 `10.5281/zenodo.22833490`; and
+`green_line` 0.4.0 `10.5281/zenodo.24069457` and 0.1.0 `10.5281/zenodo.22833492`.
 
 The current declaration has ten public instruments. Main is their colorless
 reader. Witness and the privately held eleven-work omnibus have separate custody.
