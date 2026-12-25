@@ -74,6 +74,18 @@ These are not represented anywhere as hidden features:
 
 ## Log
 
+- 2026-12-24 — static hardening pass. Reconciled sibling DOI metadata across
+  `CITATION.cff`, `.zenodo.json`, and `docs/publication.md` (verified archive
+  DOIs for Silver, Blue, and Green; verified historical companion DOIs for
+  Black, Golden, and Witness, with earlier references retained as historical).
+  Taught the legibility gate to read all three figure-height fractions and to
+  measure the configured cover image. Excluded operational Markdown and literal
+  code from formalism and manuscript citation/embed scans. Restricted the
+  compiled-volume figure registry mirror to plates the volume actually copies.
+  Added Python 3.15 CI coverage, SHA-pinned CI actions, and mypy settings;
+  indexed `releases/v0.9.1.md`. This entry records static changes only; no
+  pinned reading, release version, or render evidence was refreshed.
+
 - 2026-08-01 — floor re-derivation and type/lint pass. The canvas legibility
   floor `MIN_TEXT_UNITS` (18) and its justification were calibrated to a
   0.42in-margin text block (553.6pt), but `docs/manuscript/config.yaml` declares

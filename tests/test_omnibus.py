@@ -1663,7 +1663,7 @@ def test_the_volume_writes_a_namespaced_figure_registry_mirror(tmp_path: Path) -
     write_paper(
         base,
         "carrier",
-        sections={"00_a.md": "# A\n\nText.\n"},
+        sections={"00_a.md": "# A\n\n![p](../output/figures/p.png){#fig:p}\n"},
         plates=("p.png",),
     )
     out = tmp_path / "out"
@@ -1700,7 +1700,7 @@ def test_assembling_twice_writes_a_byte_identical_registry(tmp_path: Path) -> No
     carrier_root = write_paper(
         base,
         "carrier",
-        sections={"00_a.md": "# A\n\nText.\n"},
+        sections={"00_a.md": "# A\n\n![p](../output/figures/p.png){#fig:p}\n"},
         plates=("p.png",),
     )
     assemble(
@@ -1740,7 +1740,7 @@ def test_a_registry_written_by_an_older_assembly_is_not_re_namespaced(
     carrier_root = write_paper(
         base,
         "carrier",
-        sections={"00_a.md": "# A\n\nText.\n"},
+        sections={"00_a.md": "# A\n\n![p](../output/figures/p.png){#fig:p}\n"},
         plates=("p.png",),
     )
     assemble(
@@ -1775,3 +1775,85 @@ def test_a_registry_written_by_an_older_assembly_is_not_re_namespaced(
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     labels = [record["label"] for record in registry["figures"]]
     assert sorted(labels) == ["fig:carrier-p", "fig:p"]
+
+
+def test_cover_prefers_a_present_png_raster_for_an_svg_configuration(
+    tmp_path: Path,
+) -> None:
+    """SVG-to-PNG cover preference does not depend on declared frontmatter."""
+    base = tmp_path / "works"
+    root = write_paper(
+        base,
+        "carrier",
+        sections={"00_a.md": "# A\n"},
+        plates=("line_set_cover.png",),
+        config=(
+            "paper:\n  title: 'Carrier'\n  version: '1.0'\n"
+            "  cover:\n    image: '../output/figures/line_set_cover.svg'\n"
+        ),
+    )
+    (root / "output" / "figures" / "line_set_cover.svg").write_text(
+        "<svg/>", encoding="utf-8"
+    )
+    paper = discover_paper(wrapper_entry("carrier", 1), base)
+    assert paper.cover_image is not None
+    assert paper.cover_image.suffix == ".png"
+    assert paper.cover_image.resolve() == (
+        root / "output" / "figures" / "line_set_cover.png"
+    ).resolve()
+
+
+def test_registry_mirrors_only_copies_actual_output_plates(tmp_path: Path) -> None:
+    """Uncopied frontmatter and cover source plates do not enter the mirror."""
+    base = tmp_path / "works"
+    carrier = write_paper(
+        base,
+        "line_set",
+        sections={
+            "00_a.md": "# A\n\n![Body](../output/figures/body.png){#fig:body}\n"
+        },
+        plates=("body.png", "front.png", "cover.png"),
+        config=(
+            "paper:\n"
+            "  title: 'Carrier'\n"
+            "  version: '1.0'\n"
+            '  frontmatter: ["00_front.md"]\n'
+            "  cover:\n"
+            "    image: '../output/figures/cover.png'\n"
+        ),
+    )
+    (carrier / "manuscript" / "00_front.md").write_text(
+        "# Front\n\n![Front](../output/figures/front.png){#fig:front}\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    assemble(
+        out,
+        base,
+        (),
+        (),
+        wrapper_entry("line_set", 1),
+        resolver=blind_resolver(),
+        write=True,
+    )
+    registry_path = out / "output" / "figures" / "figure_registry.json"
+    records = json.loads(registry_path.read_text(encoding="utf-8"))["figures"]
+    generated = [
+        record
+        for record in records
+        if record["origin"] in ("omnibus-mirror", "cover")
+    ]
+    assert {record["label"] for record in generated} == {
+        "fig:line-set-body",
+        "fig:line-set-cover",
+    }
+    assert {record["filename"] for record in generated} == {
+        "body.png",
+        "line-set-cover-cover.png",
+    }
+    for record in generated:
+        assert (out / "output" / "figures" / record["filename"]).is_file()
+    standalone = {
+        record["label"] for record in records if record["origin"] == "standalone"
+    }
+    assert standalone == {"fig:body", "fig:front", "fig:cover"}

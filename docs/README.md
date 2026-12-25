@@ -42,6 +42,7 @@ about to change it.
   and what this repository did about each.
 - [publication.md](publication.md) — how to cite, the DOI discipline, and the
   reserve-first workflow.
+- [releases/v0.9.1.md](releases/v0.9.1.md) — standalone paper opening atlas and render notes.
 - [releases/v0.9.0.md](releases/v0.9.0.md) — current public-source reading and producer pins. See the [release index](releases/README.md) for earlier editions.
 - [releases/README.md](releases/README.md) — current and historical release packets.
 

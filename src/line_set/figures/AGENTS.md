@@ -9,7 +9,7 @@ not already decide.
 - `__init__.py` re-exports `build_figures()`, `figure_summary()`, `figure_plates()`, `FigurePlate`, the rasterizer constants, and the legibility surface (`EmbedOccurrence`, `measure_project()`, `measure_surface()`, `illegible()`, `FigureLegibility`, `MIN_LEGIBLE_PT`).
 - `build.py` defines `build_figures()`, `figure_summary()`, `RSVG_CONVERT`, `RSVG_ENV_VAR`, `BUILD_PROVENANCE`, and `PROJECT_ROOT`.
 - `canvas.py` defines the SVG primitives — `text()`, `rect()`, `line()`, `path()`, `glyph()`, `hatch_defs()`, `open_canvas()`, `header()`, `close_canvas()`, `wrap()`, `plural()` — plus `WIDTH`, `MARGIN`, `CONTENT_RIGHT`, and `MIN_TEXT_UNITS`.
-- `legibility.py` derives printed-point sizes from explicit placements, page margins, a height cap and source SVGs. `parse_embed_text()` and `parse_embeds()` retain every active occurrence, including unlabeled images (empty label), with original source/line diagnostics; shared `prose_spans()` excludes literal examples. `measure_project()` measures standalone source only. `measure_surface()` optionally measures a compiled plan without writing or rendering it.
+- `legibility.py` derives printed-point sizes from explicit placements, page margins, all three height caps and source SVGs. `parse_embed_text()` and `parse_embeds()` retain every active occurrence, including unlabeled images (empty label), with original source/line diagnostics; shared `prose_spans()` excludes literal examples. `parse_height_fractions()` reads `figure_height_fraction`, `front_matter_figure_height_fraction`, and `cover_height_fraction`; `parse_frontmatter_names()` and `parse_cover_image()` read the `paper` config. `measure_project()` measures standalone source placements, routes declared frontmatter files through the frontmatter cap and the configured `paper.cover.image` through the cover cap. `measure_surface()` optionally measures a compiled plan without writing or rendering it.
 - `palette.py` defines the inks, `line_fill()`/`line_ink()`/`shape_for()`/`dash_for()`, the enumeration-keyed display maps, and `verify_coverage()`.
 - `plates/__init__.py` defines `FigurePlate` and `figure_plates(lines, shared, reading, wrapper, self_reading)`. Two readings are passed: `reading` covers the declared lines, `self_reading` covers them plus the wrapper and is the one the self-check itself runs.
 - `plates/declaration.py` draws `set_compass` and `two_orders`.
@@ -90,9 +90,10 @@ evidence.
 
 ### Physical measurement API and limits
 
-`EmbedOccurrence(source, line, image_path, label, width_fraction)` identifies one
-placement; repeated paths and labels remain distinct. `parse_embeds(directory)`
-returns a tuple in sorted-source and original-offset order, not a basename map.
+`EmbedOccurrence(source, line, image_path, label, width_fraction, placement="auto")`
+identifies one placement and its height-fraction class; repeated paths and labels
+remain distinct. `parse_embeds(directory, frontmatter=...)` returns a tuple in
+sorted-source and original-offset order, not a basename map.
 `parse_embed_text(markdown, source=...)` accepts planned text before it is written.
 `FigureLegibility` includes `source`, `source_line`, and `surface` diagnostics.
 
@@ -112,9 +113,13 @@ SVG-to-image correspondence; this function does not authenticate it.
 
 The geometry model is US Letter in TeX points, four explicit inch margins in a
 double-quoted `geometry:` scalar, percentage embed widths (absent means full
-text width), and a numeric `figure_height_fraction` (absent means the documented
-template default). Image parsing uses inline Markdown image destinations and
-optional brace attributes, not arbitrary Markdown/HTML or renderer layout.
+text width), and numeric `figure_height_fraction`,
+`front_matter_figure_height_fraction`, and `cover_height_fraction` declarations
+(absent means the documented template defaults). Frontmatter placements come
+from `paper.frontmatter` source files; cover placement comes from
+`paper.cover.image` at the template's cover width. Image parsing uses inline
+Markdown image destinations and optional brace attributes, not arbitrary
+Markdown/HTML or renderer layout.
 This is an authored-font-size derivation under those assumptions, not a PDF,
 HTML, EPUB, font-substitution, accessibility or human-readability verdict.
 Tall exact-text extensions may fail the physical floor despite fitting the SVG;

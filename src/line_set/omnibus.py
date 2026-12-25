@@ -1328,8 +1328,7 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
                             raster = candidate.with_suffix(".png")
                             cover_image = (
                                 raster
-                                if frontmatter
-                                and candidate.suffix == ".svg"
+                                if candidate.suffix == ".svg"
                                 and raster.is_file()
                                 and _contains_candidate(root, raster)
                                 else candidate
@@ -2390,11 +2389,14 @@ def namespaced_figure_registry(
     * **standalone** — the carrier's own build records, labels unchanged,
       because the carrier's source manuscript references those exact labels
       and the validation stage checks that manuscript against this registry.
-    * **omnibus-mirror** — every present work's build records renamed the way
-      ``namespace_anchors`` renames the volume's manuscript anchors, so the
-      rendered volume's labels agree with the registry the render toolchain
-      reads. Collisions between generated record classes are refused rather
-      than letting a later record silently replace another.
+    * **omnibus-mirror** — each present work's build records for plates the
+      volume actually embeds and copies, renamed the way ``namespace_anchors``
+      renames the volume's manuscript anchors, so the rendered volume's labels
+      agree with the registry the render toolchain reads. Uncopied frontmatter
+      or source-cover plates stay out of the mirror; the assembly's own cover
+      records carry those placements. Collisions between generated record
+      classes are refused rather than letting a later record silently replace
+      another.
 
     Cover records the assembly generates are stamped ``cover``. Every record
     written here carries an ``origin`` stamp; on the next assembly only native
@@ -2435,9 +2437,12 @@ def namespaced_figure_registry(
         source = _source_records(records)
         if paper is carrier:
             standalone.extend(dict(record, origin="standalone") for record in source)
+        embedded = {path.name for path in paper.figures}
         mirror.extend(
             _namespaced_record(record, paper.prefix, "omnibus-mirror")
             for record in source
+            if isinstance(record.get("filename"), str)
+            and record["filename"] in embedded
         )
     covers = [dict(record, origin="cover") for record in cover_registry_records]
     classes = [standalone, mirror, covers]

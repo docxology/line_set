@@ -13,6 +13,10 @@ import json
 import re
 from pathlib import Path
 
+from line_set import formalism_ledger
+from line_set._markdown_spans import mask_literals
+from line_set.omnibus import NON_SECTION_NAMES
+
 ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT = ROOT / "docs" / "manuscript"
 LEDGER = ROOT / "data" / "formalism_claim_ledger.json"
@@ -24,34 +28,48 @@ _LABEL = re.compile(r"#([a-z]+:[a-z0-9-]+)")
 _REFERENCE = re.compile(r"\[@((?:def|prop|thm|lem|cor|rem|ax|clm|ex):[a-z0-9-]+)\]")
 
 
-def _body_files() -> list[Path]:
-    """Every manuscript body file except the preamble and the record."""
+def _body_files(manuscript: Path = MANUSCRIPT) -> list[Path]:
+    """Every active manuscript section, excluding operational Markdown."""
 
     return [
         path
-        for path in sorted(MANUSCRIPT.glob("*.md"))
-        if path.name not in ("preamble.md", "reading_record.json")
+        for path in sorted(manuscript.glob("*.md"))
+        if path.name not in NON_SECTION_NAMES
     ]
 
 
-def _declared_labels() -> set[str]:
-    """Every formalism-block label declared anywhere in the manuscript."""
+def _declared_labels_in(text: str) -> set[str]:
+    """Formalism-block labels declared in prose, never in literal examples."""
 
     labels: set[str] = set()
-    for path in _body_files():
-        for match in _BLOCK.finditer(path.read_text(encoding="utf-8")):
-            label = _LABEL.search(match.group("attrs"))
-            if label:
-                labels.add(label.group(1))
+    for match in _BLOCK.finditer(mask_literals(text)):
+        label = _LABEL.search(match.group("attrs"))
+        if label:
+            labels.add(label.group(1))
     return labels
 
 
+def _declared_labels() -> set[str]:
+    """Every formalism-block label declared in active manuscript sections."""
+
+    labels: set[str] = set()
+    for path in _body_files():
+        labels.update(_declared_labels_in(path.read_text(encoding="utf-8")))
+    return labels
+
+
+def _references_in(text: str) -> set[str]:
+    """Formalism references in prose, never in literal examples."""
+
+    return set(_REFERENCE.findall(mask_literals(text)))
+
+
 def _referenced_labels() -> set[str]:
-    """Every ``[@prefix:label]`` formalism reference in the manuscript."""
+    """Every ``[@prefix:label]`` formalism reference in active sections."""
 
     refs: set[str] = set()
     for path in _body_files():
-        refs.update(_REFERENCE.findall(path.read_text(encoding="utf-8")))
+        refs.update(_references_in(path.read_text(encoding="utf-8")))
     return refs
 
 
@@ -98,3 +116,31 @@ def test_ledger_claim_ids_are_unique() -> None:
     rows = _ledger()["claims"]
 
     assert len({row["claim_id"] for row in rows}) == len(rows)
+
+
+def test_literals_and_operational_files_do_not_declare_or_reference_labels(
+    tmp_path: Path,
+) -> None:
+    """Fenced and inline examples are not evidence; operational files stay out."""
+
+    body = (
+        "```markdown\n"
+        "::: {.definition #def:fenced}\n"
+        ":::\n"
+        "See [@prop:fenced].\n"
+        "```\n\n"
+        "Inline `[@def:inline]` and `::: {.definition #def:inline}` examples.\n\n"
+        "::: {.definition #def:live}\n"
+        ":::\n\n"
+        "See [@def:live].\n"
+    )
+    (tmp_path / "00_body.md").write_text(body, encoding="utf-8")
+    (tmp_path / "README.md").write_text(
+        "::: {.definition #def:readme}\n:::\nSee [@prop:readme].\n",
+        encoding="utf-8",
+    )
+    assert _declared_labels_in(body) == {"def:live"}
+    assert _references_in(body) == {"def:live"}
+    assert [label for label, _ in formalism_ledger.declared_labels(tmp_path)] == [
+        "def:live"
+    ]

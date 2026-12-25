@@ -13,6 +13,11 @@ dependencies = []
 [dependency-groups]
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "ruff>=0.6.0", "mypy==2.4.0"]
 
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+files = ["src/line_set"]
+
 [tool.ruff]
 # Keep standalone defaults rather than inheriting a surrounding vault's policy.
 target-version = "py311"

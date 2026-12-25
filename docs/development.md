@@ -163,11 +163,14 @@ Two floors govern figure text, and only one of them is about the page.
 units. `figures/legibility.py` derives what a canvas unit becomes in printed
 points — from the page geometry in `docs/manuscript/config.yaml`, the `width=NN%`
 attribute on each embed, and the plate's own aspect ratio against the template's
-figure height cap — and `tests/test_figure_legibility.py` fails any plate whose
-smallest label lands below `MIN_LEGIBLE_PT`. The rendered floor is the binding
-one: a canvas floor alone measures a unit the page never sees, and while that
-was the only check the plates were rendering at 4.27pt. Nothing here reads a
-PDF, so the check runs on a fresh checkout with only the figures built.
+body, frontmatter, and cover height caps — and `tests/test_figure_legibility.py`
+fails any plate whose smallest label lands below `MIN_LEGIBLE_PT`. Placements
+from `paper.frontmatter` files use `front_matter_figure_height_fraction`, the
+configured `paper.cover.image` uses `cover_height_fraction`, and all other
+embeds use `figure_height_fraction`. The rendered floor is the binding one: a
+canvas floor alone measures a unit the page never sees, and while that was the
+only check the plates were rendering at 4.27pt. Nothing here reads a PDF, so
+the check runs on a fresh checkout with only the figures built.
 
 The vocabulary matrix, installation surface and self-application plate are
 drawn from a live reading, so they need the
@@ -195,7 +198,7 @@ declaration and reader definitions, and the evidence plate uses the dated
 public reading.
 
 Install Python 3.11 or newer (CI exercises every declared interpreter from 3.11
-through 3.14), uv, `rsvg-convert`, Pandoc with a matching
+through 3.15), uv, `rsvg-convert`, Pandoc with a matching
 `pandoc-crossref`, XeLaTeX with its packages, and BibTeX on `PATH`. The recipe uses the [qualified Template revision](https://github.com/docxology/template/commit/9a258000e7d762e77f554fe416d1aa21f269d7ee).
 Run from the root of an isolated Line Set worktree.
 
@@ -326,14 +329,16 @@ caller's responsibility, not additional namespace or evaluator authority.
 
 The physical-layout API is in `line_set.figures.legibility`:
 
-- `parse_embeds(manuscript_dir)` returns a tuple of `EmbedOccurrence` records,
-  not a dictionary keyed by basename. Every repeated active placement retains
-  its exact destination, label, width, source file, and original line number.
-  `parse_embed_text(markdown, source=...)` accepts an explicit text surface.
-  Inline code in a caption, including bracket text, does not hide an actual
-  placement or change its original destination or line.
-- `measure_project(project_root)` measures only standalone authored placements;
-  it never treats an `output/manuscript` tree as a qualified compiled volume.
+- `parse_embeds(manuscript_dir, frontmatter=...)` returns a tuple of
+  `EmbedOccurrence` records, not a dictionary keyed by basename. Every repeated
+  active placement retains its exact destination, label, width, source file,
+  placement class, and original line number. `parse_embed_text(markdown,
+  source=...)` accepts an explicit text surface. Inline code in a caption,
+  including bracket text, does not hide an actual placement or change its
+  original destination or line.
+- `measure_project(project_root)` measures only standalone authored placements,
+  including the configured `paper.cover.image`; it never treats an
+  `output/manuscript` tree as a qualified compiled volume.
 - `measure_surface(occurrences, config_text=..., svg_sources=..., surface=...)`
   requires the explicit `standalone` or `compiled` scope and a complete exact
   image-destination-to-source-SVG map. A compiled caller includes every generated
@@ -347,7 +352,8 @@ cascade, inherited or relative sizes, font substitution, glyph bounds, or
 computed browser styles. A missing supported declaration remains a refusal.
 Only real XML attributes and CSS-bearing style attributes/elements contribute
 declarations. XML/CSS comments, quoted CSS strings, ordinary text and similarly
-named data attributes do not. Supported geometry and height scalars honor
+named data attributes do not. Supported geometry and height scalars — including
+`front_matter_figure_height_fraction` and `cover_height_fraction` — honor
 ordinary YAML trailing comments; commented-out keys are not declarations.
 
 Bind each SVG to its actual native raster generation before measuring it;

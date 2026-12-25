@@ -28,8 +28,10 @@ from line_set import (
     reading_from_canonical,
     registry_digest,
 )
+from line_set._markdown_spans import mask_literals
 from line_set.binding import Resolution
 from line_set.figures import figure_plates
+from line_set.omnibus import NON_SECTION_NAMES
 from line_set.record_identity import record_bytes_match
 from line_set.recording import build_record
 from line_set.registry import WRAPPER_LINE
@@ -46,6 +48,43 @@ def record() -> dict:
 
 def _absent(name: str) -> Resolution:
     return Resolution(name, ReadCode.NOT_INSTALLED, None, "not installed here")
+
+
+def _body_files(manuscript: Path = MANUSCRIPT) -> list[Path]:
+    """Active manuscript sections only, excluding operational Markdown."""
+    return [
+        path
+        for path in sorted(manuscript.glob("*.md"))
+        if path.name not in NON_SECTION_NAMES
+    ]
+
+
+def _cited_names(manuscript: Path = MANUSCRIPT) -> set[str]:
+    """Citation keys in active prose, ignoring literal examples."""
+    cited: set[str] = set()
+    for path in _body_files(manuscript):
+        cited.update(
+            re.findall(
+                r"\[?@([A-Za-z][A-Za-z0-9_:\-]*)",
+                mask_literals(path.read_text(encoding="utf-8")),
+            )
+        )
+    return cited
+
+
+def _embedded_figures(manuscript: Path = MANUSCRIPT) -> dict[str, str]:
+    """Active figure embeds mapped to labels, ignoring literal examples."""
+    embedded: dict[str, str] = {}
+    for source in _body_files(manuscript):
+        for target, label in re.findall(
+            r"!\[[^\]]*\]\(([^)]+)\)\{#([^\s}]+)",
+            mask_literals(source.read_text(encoding="utf-8")),
+        ):
+            resolved = (source.parent / target).resolve()
+            assert resolved.is_file(), (source.name, target)
+            assert resolved.name not in embedded
+            embedded[resolved.name] = label
+    return embedded
 
 
 def _pinned_live_record(held: dict) -> dict:
@@ -70,12 +109,7 @@ def test_bibliography_references_resolve() -> None:
     keys = set(
         re.findall(r"@\w+\{([^,]+),", (MANUSCRIPT / "references.bib").read_text())
     )
-    cited = {
-        name
-        for path in MANUSCRIPT.glob("*.md")
-        for name in re.findall(r"\[?@([A-Za-z][A-Za-z0-9_:\-]*)", path.read_text())
-        if name.partition(":")[0] not in prefixes
-    }
+    cited = {name for name in _cited_names() if name.partition(":")[0] not in prefixes}
     assert keys and cited
     assert cited == keys
 
@@ -95,19 +129,36 @@ def test_embedded_figures_resolve_to_declared_plates() -> None:
     config = (MANUSCRIPT / "config.yaml").read_text()
     cover = Path(re.search(r'image:\s*"([^"]+)"', config).group(1)).name
     assert cover in declared
-    embedded = {}
-    for source in MANUSCRIPT.glob("*.md"):
-        for target, label in re.findall(
-            r"!\[[^\]]*\]\(([^)]+)\)\{#([^\s}]+)", source.read_text()
-        ):
-            resolved = (MANUSCRIPT / target).resolve()
-            assert resolved.is_file(), (source.name, target)
-            assert resolved.name not in embedded
-            embedded[resolved.name] = label
+    embedded = _embedded_figures()
     assert embedded
     assert embedded == {
         name: label for name, label in declared.items() if name != cover
     }
+
+
+def test_literals_and_operational_files_are_not_citation_or_figure_evidence(
+    tmp_path: Path,
+) -> None:
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    figures = tmp_path / "output" / "figures"
+    figures.mkdir(parents=True)
+    (figures / "live.png").write_bytes(b"")
+    body = (
+        "# Live\n\n"
+        "See @cited and `@literal`.\n\n"
+        "```markdown\n"
+        "[@fenced] ![Fake](../../output/figures/fake.png){#fig:fake}\n"
+        "```\n\n"
+        "![Live](../../output/figures/live.png){#fig:live}\n"
+    )
+    (manuscript / "00_body.md").write_text(body, encoding="utf-8")
+    (manuscript / "README.md").write_text(
+        "See @operational ![Op](../../output/figures/fake.png){#fig:op}\n",
+        encoding="utf-8",
+    )
+    assert _cited_names(manuscript) == {"cited"}
+    assert _embedded_figures(manuscript) == {"live.png": "fig:live"}
 
 
 def test_record_replays_with_its_declared_identity_and_source_disclosures() -> None:

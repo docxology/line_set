@@ -24,9 +24,12 @@ template emits:
 * the height cap ``rendering.figure_height_fraction`` times the text height,
   converted back into a width through the plate's own aspect ratio.
 
-When the height cap binds first the whole plate shrinks and every label shrinks
-with it, which is the failure this module exists to catch and which no
-inspection of the SVG alone would reveal.
+Frontmatter placements use ``rendering.front_matter_figure_height_fraction``
+and the configured cover image uses ``rendering.cover_height_fraction``; an
+absent declaration falls back to the shared template default. When the height
+cap binds first the whole plate shrinks and every label shrinks with it, which
+is the failure this module exists to catch and which no inspection of the SVG
+alone would reveal.
 
 Nothing here reads a rendered PDF. ``measure_project`` uses standalone source
 config and placements only. ``measure_surface`` accepts explicit standalone or
@@ -39,11 +42,12 @@ are TeX points (``1in = 72.27pt``); native render qualification remains separate
 What this establishes is that the smallest *authored* label clears the floor. It
 does not establish that a person has read the plate, that the glyphs a
 substituted font would produce are the ones measured, or that the plate is
-informative. Those stay in ``TODO.md``.
+informative. Those stay in ``docs/TODO.md``.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
@@ -76,10 +80,35 @@ MIN_LEGIBLE_PT = 6.0
 #: editing it.
 DEFAULT_FIGURE_HEIGHT_FRACTION = 0.50
 
+#: Height cap the template applies to frontmatter-page figures when the project
+#: declares no ``rendering.front_matter_figure_height_fraction``.
+DEFAULT_FRONT_MATTER_FIGURE_HEIGHT_FRACTION = 0.50
+
+#: Height cap the template applies to the title-page cover when the project
+#: declares no ``rendering.cover_height_fraction``.
+DEFAULT_COVER_HEIGHT_FRACTION = 0.60
+
+#: Width fraction the template gives the title-page cover image.
+COVER_WIDTH_FRACTION = 0.98
+
+#: Label the shipped figure registry gives the title-page cover plate.
+COVER_IMAGE_LABEL = "fig:cover-plate"
+
+#: Valid placement classes for height-fraction routing.
+FIGURE_PLACEMENTS = ("body", "front_matter", "cover")
+
 _GEOMETRY_RE = re.compile(r'^[ \t]*geometry:\s*"([^"]+)"', re.MULTILINE)
 _GEOMETRY_KEY_RE = re.compile(r"(left|right|top|bottom)\s*=\s*([0-9.]+)in")
 _HEIGHT_FRACTION_RE = re.compile(
     r"^[ \t]{2,}figure_height_fraction:[ \t]*([0-9.]+)(?:[ \t]+#[^\r\n]*)?[ \t]*\r?$",
+    re.MULTILINE,
+)
+_FRONT_MATTER_HEIGHT_FRACTION_RE = re.compile(
+    r"^[ \t]{2,}front_matter_figure_height_fraction:[ \t]*([0-9.]+)(?:[ \t]+#[^\r\n]*)?[ \t]*\r?$",
+    re.MULTILINE,
+)
+_COVER_HEIGHT_FRACTION_RE = re.compile(
+    r"^[ \t]{2,}cover_height_fraction:[ \t]*([0-9.]+)(?:[ \t]+#[^\r\n]*)?[ \t]*\r?$",
     re.MULTILINE,
 )
 _EMBED_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)(?:[ \t]*\{([^}]*)\})?", re.DOTALL)
@@ -104,6 +133,15 @@ class PageGeometry:
 
 
 @dataclass(frozen=True)
+class HeightFractions:
+    """The declared height caps for body, frontmatter, and cover placements."""
+
+    figure: float = DEFAULT_FIGURE_HEIGHT_FRACTION
+    front_matter: float = DEFAULT_FRONT_MATTER_FIGURE_HEIGHT_FRACTION
+    cover: float = DEFAULT_COVER_HEIGHT_FRACTION
+
+
+@dataclass(frozen=True)
 class EmbedOccurrence:
     """One placement; image_path is the exact authored image destination."""
 
@@ -112,6 +150,7 @@ class EmbedOccurrence:
     image_path: str
     label: str
     width_fraction: float
+    placement: str = "auto"
 
     @property
     def filename(self) -> str:
@@ -187,29 +226,163 @@ def parse_page_geometry(config_text: str) -> PageGeometry:
     )
 
 
+def parse_height_fractions(config_text: str) -> HeightFractions:
+    """Return the declared figure, frontmatter, and cover height caps."""
+
+    def declared(pattern: re.Pattern[str], default: float) -> float:
+        match = pattern.search(config_text)
+        return default if match is None else float(match.group(1))
+
+    return HeightFractions(
+        figure=declared(_HEIGHT_FRACTION_RE, DEFAULT_FIGURE_HEIGHT_FRACTION),
+        front_matter=declared(
+            _FRONT_MATTER_HEIGHT_FRACTION_RE,
+            DEFAULT_FRONT_MATTER_FIGURE_HEIGHT_FRACTION,
+        ),
+        cover=declared(_COVER_HEIGHT_FRACTION_RE, DEFAULT_COVER_HEIGHT_FRACTION),
+    )
+
+
 def parse_height_fraction(config_text: str) -> float:
-    """Return the declared figure height cap, or the template's default."""
-    match = _HEIGHT_FRACTION_RE.search(config_text)
-    return DEFAULT_FIGURE_HEIGHT_FRACTION if match is None else float(match.group(1))
+    """Return the declared body figure height cap, or the template's default."""
+    return parse_height_fractions(config_text).figure
 
 
-def parse_embeds(manuscript_dir: Path) -> tuple[EmbedOccurrence, ...]:
+def _paper_lines(config_text: str) -> list[tuple[int, str]]:
+    """Return lines inside the top-level ``paper:`` block with line numbers."""
+    lines = config_text.splitlines()
+    start: int | None = None
+    for index, line in enumerate(lines):
+        if line.rstrip() == "paper:":
+            start = index + 1
+            break
+    if start is None:
+        return []
+    block: list[tuple[int, str]] = []
+    for index in range(start, len(lines)):
+        line = lines[index]
+        if line.strip() and not line[0].isspace() and not line.lstrip().startswith("#"):
+            break
+        block.append((index + 1, line))
+    return block
+
+
+def parse_frontmatter_names(config_text: str) -> frozenset[str]:
+    """Return the Markdown filenames declared in ``paper.frontmatter``."""
+    for _, line in _paper_lines(config_text):
+        match = re.match(r"^[ \t]{2,}frontmatter:[ \t]*(.*)$", line)
+        if match is None:
+            continue
+        try:
+            entries, _ = json.JSONDecoder().raw_decode(match.group(1).lstrip())
+        except ValueError as error:
+            raise ValueError(
+                "the manuscript config paper.frontmatter must be an inline JSON list"
+            ) from error
+        if not isinstance(entries, list) or any(
+            not isinstance(name, str) for name in entries
+        ):
+            raise ValueError(
+                "the manuscript config paper.frontmatter must name Markdown files"
+            )
+        return frozenset(entries)
+    return frozenset()
+
+
+def _yaml_string(raw: str) -> str:
+    """Decode one single-line YAML string scalar for a path-like value."""
+    value = raw.strip()
+    if not value or value.startswith("#"):
+        return ""
+    if value[0] in ("'", '"'):
+        quote = value[0]
+        end = value.find(quote, 1)
+        if end == -1:
+            raise ValueError("unterminated quoted cover image path")
+        rest = value[end + 1 :]
+        if rest.strip() and not rest.lstrip().startswith("#"):
+            raise ValueError("unexpected text after quoted cover image path")
+        return value[1:end]
+    return re.split(r"[ \t]+#", value, maxsplit=1)[0].rstrip()
+
+
+def _cover_image_declaration(config_text: str) -> tuple[str, int] | None:
+    """Return the configured ``paper.cover.image`` path and its line number."""
+    in_cover = False
+    cover_indent: int | None = None
+    for line_number, line in _paper_lines(config_text):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if cover_indent is None:
+            if stripped == "cover:":
+                in_cover = True
+                cover_indent = indent
+            continue
+        if indent <= cover_indent:
+            break
+        match = re.match(r"^[ \t]*image:[ \t]*(.*)$", line)
+        if match is not None and in_cover:
+            image = _yaml_string(match.group(1))
+            if image:
+                return image, line_number
+    return None
+
+
+def parse_cover_image(config_text: str) -> str | None:
+    """Return the configured ``paper.cover.image`` path, if declared."""
+    found = _cover_image_declaration(config_text)
+    return None if found is None else found[0]
+
+
+def _cover_svg_source(manuscript: Path, image_path: str) -> Path:
+    """Resolve the source SVG for a configured cover image path.
+
+    The template resolves a configured cover relative to the manuscript, its
+    parent project, and the project output tree. Follow the same search order
+    so a project-local or manuscript-local declaration measures the same plate.
+    """
+    raw = Path(image_path)
+    roots = [manuscript, manuscript.parent, manuscript.parent.parent]
+    for root in roots:
+        candidate = (root / raw).with_suffix(".svg")
+        if candidate.is_file():
+            return candidate
+        output_candidate = (root / "output" / raw).with_suffix(".svg")
+        if output_candidate.is_file():
+            return output_candidate
+    return (manuscript / raw).with_suffix(".svg")
+
+
+def parse_embeds(
+    manuscript_dir: Path, *, frontmatter: frozenset[str] = frozenset()
+) -> tuple[EmbedOccurrence, ...]:
     """Return every placement in source/offset order, including repeated images.
 
     Missing width means full text width. No basename or label deduplication is
     performed: two placements of one image can have different physical sizes.
+    A source named in ``frontmatter`` is marked as a frontmatter placement.
     """
-    return tuple(
-        item
-        for source in sorted(manuscript_dir.glob("*.md"))
-        for item in parse_embed_text(
-            source.read_text(encoding="utf-8"), source=str(source)
+    embeds: list[EmbedOccurrence] = []
+    for source in sorted(manuscript_dir.glob("*.md")):
+        placement = "front_matter" if source.name in frontmatter else "auto"
+        embeds.extend(
+            parse_embed_text(
+                source.read_text(encoding="utf-8"),
+                source=str(source),
+                placement=placement,
+            )
         )
-    )
+    return tuple(embeds)
 
 
-def parse_embed_text(markdown: str, *, source: str) -> tuple[EmbedOccurrence, ...]:
+def parse_embed_text(
+    markdown: str, *, source: str, placement: str = "auto"
+) -> tuple[EmbedOccurrence, ...]:
     """Parse active image placements with original source line diagnostics."""
+    if placement != "auto" and placement not in FIGURE_PLACEMENTS:
+        raise ValueError(f"unknown figure placement {placement!r}")
     embeds = []
     masked = mask_literals(markdown)
     for match in _EMBED_RE.finditer(masked):
@@ -227,6 +400,7 @@ def parse_embed_text(markdown: str, *, source: str) -> tuple[EmbedOccurrence, ..
                 image_path,
                 label,
                 1.0 if width is None else float(width.group(1)) / 100,
+                placement,
             )
         )
     return tuple(embeds)
@@ -308,6 +482,19 @@ def measure_plate(
     )
 
 
+def _resolve_placement(occurrence: EmbedOccurrence, frontmatter: frozenset[str]) -> str:
+    """Resolve an explicit or inferred placement class for one occurrence."""
+    if occurrence.placement in FIGURE_PLACEMENTS:
+        return occurrence.placement
+    if occurrence.placement != "auto":
+        raise ValueError(f"unknown figure placement {occurrence.placement!r}")
+    if occurrence.label == COVER_IMAGE_LABEL or occurrence.label.endswith("-cover"):
+        return "cover"
+    if Path(occurrence.source).name in frontmatter:
+        return "front_matter"
+    return "body"
+
+
 def measure_surface(
     occurrences: tuple[EmbedOccurrence, ...],
     *,
@@ -321,6 +508,7 @@ def measure_surface(
     (including covers), and exact image destination -> original SVG mappings.
     This works before assembly writes; a copied PNG alone cannot establish SVG
     correspondence. The caller owns that correspondence. No PDF is inspected.
+    Frontmatter and cover placements use their own height caps.
     """
     if surface not in {"standalone", "compiled"}:
         raise ValueError("surface must be 'standalone' or 'compiled'")
@@ -329,7 +517,13 @@ def measure_surface(
             "no figure embed was found; an empty legibility scan is refused"
         )
     geometry = parse_page_geometry(config_text)
-    height_fraction = parse_height_fraction(config_text)
+    fractions = parse_height_fractions(config_text)
+    frontmatter = parse_frontmatter_names(config_text)
+    by_placement = {
+        "body": fractions.figure,
+        "front_matter": fractions.front_matter,
+        "cover": fractions.cover,
+    }
     measured = []
     for item in occurrences:
         svg_path = svg_sources.get(item.image_path)
@@ -338,6 +532,7 @@ def measure_surface(
                 f"{item.source}:{item.line}: {item.label} embeds {item.image_path} "
                 "but its source SVG is missing; rebuild or retain the source SVG"
             )
+        placement = _resolve_placement(item, frontmatter)
         measured.append(
             measure_plate(
                 svg_path,
@@ -345,7 +540,7 @@ def measure_surface(
                 item.filename,
                 item.width_fraction,
                 geometry,
-                height_fraction,
+                by_placement[placement],
                 source=item.source,
                 source_line=item.line,
                 surface=surface,
@@ -363,16 +558,38 @@ def measure_project(project_root: Path) -> tuple[FigureLegibility, ...]:
     manuscript = project_root / "docs" / "manuscript"
     if not manuscript.is_dir():
         manuscript = project_root / "manuscript"
-    occurrences = parse_embeds(manuscript)
+    config_path = manuscript / "config.yaml"
+    config_text = config_path.read_text(encoding="utf-8")
+    occurrences = list(
+        parse_embeds(manuscript, frontmatter=parse_frontmatter_names(config_text))
+    )
+    cover = _cover_image_declaration(config_text)
+    if cover is not None:
+        image_path, line = cover
+        occurrences.insert(
+            0,
+            EmbedOccurrence(
+                str(config_path),
+                line,
+                image_path,
+                COVER_IMAGE_LABEL,
+                COVER_WIDTH_FRACTION,
+                "cover",
+            ),
+        )
+    svg_sources = {
+        item.image_path: (Path(item.source).parent / item.image_path).with_suffix(
+            ".svg"
+        )
+        for item in occurrences
+    }
+    if cover is not None:
+        image_path, _ = cover
+        svg_sources[image_path] = _cover_svg_source(manuscript, image_path)
     return measure_surface(
-        occurrences,
-        config_text=(manuscript / "config.yaml").read_text(encoding="utf-8"),
-        svg_sources={
-            item.image_path: (Path(item.source).parent / item.image_path).with_suffix(
-                ".svg"
-            )
-            for item in occurrences
-        },
+        tuple(occurrences),
+        config_text=config_text,
+        svg_sources=svg_sources,
         surface="standalone",
     )
 
@@ -383,20 +600,28 @@ def illegible(measured: tuple[FigureLegibility, ...]) -> tuple[FigureLegibility,
 
 
 __all__ = [
+    "COVER_IMAGE_LABEL",
+    "COVER_WIDTH_FRACTION",
+    "DEFAULT_COVER_HEIGHT_FRACTION",
     "DEFAULT_FIGURE_HEIGHT_FRACTION",
+    "DEFAULT_FRONT_MATTER_FIGURE_HEIGHT_FRACTION",
     "MIN_LEGIBLE_PT",
     "PAPER_HEIGHT_IN",
     "PAPER_WIDTH_IN",
     "TEX_PT_PER_INCH",
     "EmbedOccurrence",
     "FigureLegibility",
+    "HeightFractions",
     "PageGeometry",
     "illegible",
     "measure_plate",
     "measure_project",
     "measure_surface",
+    "parse_cover_image",
     "parse_embeds",
     "parse_embed_text",
+    "parse_frontmatter_names",
     "parse_height_fraction",
+    "parse_height_fractions",
     "parse_page_geometry",
 ]

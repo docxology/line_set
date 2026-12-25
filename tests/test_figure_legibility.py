@@ -45,8 +45,11 @@ from line_set.figures.legibility import (
     measure_plate,
     measure_project,
     measure_surface,
+    parse_cover_image,
     parse_embeds,
+    parse_frontmatter_names,
     parse_height_fraction,
+    parse_height_fractions,
     parse_page_geometry,
 )
 
@@ -134,6 +137,38 @@ def test_an_undeclared_height_fraction_falls_back_to_the_template_default() -> N
     assert parse_height_fraction(_CONFIG.format(fraction=0.92)) == 0.92
 
 
+def test_all_three_height_fractions_are_parsed_with_template_defaults() -> None:
+    configured = _CONFIG.format(fraction=0.92).replace(
+        "metadata:",
+        "  front_matter_figure_height_fraction: 0.25\n"
+        "  cover_height_fraction: 0.30\nmetadata:",
+    )
+    fractions = parse_height_fractions(configured)
+    assert (fractions.figure, fractions.front_matter, fractions.cover) == (
+        0.92,
+        0.25,
+        0.30,
+    )
+    defaults = parse_height_fractions("rendering:\n  formats:\n    pdf: true\n")
+    assert (defaults.figure, defaults.front_matter, defaults.cover) == (
+        legibility.DEFAULT_FIGURE_HEIGHT_FRACTION,
+        legibility.DEFAULT_FRONT_MATTER_FIGURE_HEIGHT_FRACTION,
+        legibility.DEFAULT_COVER_HEIGHT_FRACTION,
+    )
+
+
+def test_frontmatter_names_and_cover_image_are_read_from_the_paper_block() -> None:
+    config = _CONFIG.format(fraction=0.92).replace(
+        '  title: "Planted"\n',
+        '  title: "Planted"\n'
+        '  frontmatter: ["00_front.md"]\n'
+        "  cover:\n"
+        '    image: "../output/figures/cover.svg"\n',
+    )
+    assert parse_frontmatter_names(config) == frozenset({"00_front.md"})
+    assert parse_cover_image(config) == "../output/figures/cover.svg"
+
+
 def test_an_embed_with_no_width_attribute_takes_the_full_text_width(
     tmp_path: Path,
 ) -> None:
@@ -214,6 +249,72 @@ def test_the_same_plate_one_unit_larger_passes(tmp_path: Path) -> None:
         tmp_path, small=18, width=1600, height=1000, fraction=0.92, embed_width=""
     )
     assert illegible(measure_project(root)) == ()
+
+
+def test_a_planted_frontmatter_fraction_flags_a_frontmatter_plate_but_not_body(
+    tmp_path: Path,
+) -> None:
+    """Frontmatter pages use their own cap, and 0.25 really shrinks them."""
+    root = _plant(
+        tmp_path, small=18, width=1600, height=1900, fraction=0.92, embed_width=""
+    )
+    manuscript = root / "manuscript"
+    (manuscript / "00_front.md").write_text(
+        "![Front](../output/figures/planted.png){#fig:front}\n", encoding="utf-8"
+    )
+    config = (
+        _CONFIG.format(fraction=0.92)
+        .replace(
+            '  title: "Planted"\n',
+            '  title: "Planted"\n  frontmatter: ["00_front.md"]\n',
+        )
+        .replace(
+            "metadata:",
+            "  front_matter_figure_height_fraction: 0.25\nmetadata:",
+        )
+    )
+    (manuscript / "config.yaml").write_text(config, encoding="utf-8")
+    by_label = {item.label: item for item in measure_project(root)}
+    assert by_label["fig:front"].height_bound
+    assert not by_label["fig:front"].legible
+    assert not by_label["fig:planted"].height_bound
+    assert by_label["fig:planted"].legible
+
+
+def test_a_planted_cover_fraction_measures_and_flags_the_configured_cover(
+    tmp_path: Path,
+) -> None:
+    """The cover is a real placement and uses cover_height_fraction."""
+    root = _plant(
+        tmp_path, small=18, width=1600, height=1900, fraction=0.92, embed_width=""
+    )
+    manuscript = root / "manuscript"
+    cover = root / "output" / "figures" / "cover.svg"
+    cover.write_text(
+        _SVG_TEMPLATE.format(width=1600, height=1900, small=18), encoding="utf-8"
+    )
+    config = (
+        _CONFIG.format(fraction=0.92)
+        .replace(
+            '  title: "Planted"\n',
+            '  title: "Planted"\n'
+            "  cover:\n"
+            '    image: "../output/figures/cover.svg"\n',
+        )
+        .replace(
+            "metadata:",
+            "  cover_height_fraction: 0.25\nmetadata:",
+        )
+    )
+    (manuscript / "config.yaml").write_text(config, encoding="utf-8")
+    measured = measure_project(root)
+    by_label = {item.label: item for item in measured}
+    assert by_label["fig:cover-plate"].filename == "cover.svg"
+    assert by_label["fig:cover-plate"].width_fraction == 0.98
+    assert by_label["fig:cover-plate"].height_bound
+    assert not by_label["fig:cover-plate"].legible
+    assert by_label["fig:planted"].legible
+    assert len(measured) == 2
 
 
 def test_a_narrow_embed_of_a_legible_plate_becomes_illegible(tmp_path: Path) -> None:
@@ -312,7 +413,8 @@ def test_every_shipped_plate_clears_the_rendered_floor() -> None:
         f"{item.label} {item.rendered_min_pt:.4f}pt" for item in illegible(measured)
     ]
     assert not failing, failing
-    assert len(measured) == len(parse_embeds(PROJECT_ROOT / "docs" / "manuscript"))
+    assert len(measured) == len(parse_embeds(PROJECT_ROOT / "docs" / "manuscript")) + 1
+    assert any(item.label == "fig:cover-plate" for item in measured)
 
 
 def test_the_canvas_floor_is_chosen_so_a_full_width_embed_clears_the_page_floor() -> (

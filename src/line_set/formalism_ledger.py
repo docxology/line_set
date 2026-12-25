@@ -13,6 +13,9 @@ import json
 import re
 from pathlib import Path
 
+from ._markdown_spans import mask_literals
+from .omnibus import NON_SECTION_NAMES
+
 ROOT = Path(__file__).resolve().parents[2]
 MANUSCRIPT = ROOT / "docs" / "manuscript"
 READING_RECORD = MANUSCRIPT / "reading_record.json"
@@ -25,14 +28,15 @@ _LAB = re.compile(
 )
 
 
-def declared_labels() -> list[tuple[str, Path]]:
-    """Every formalism-block label declared in the manuscript."""
+def declared_labels(manuscript: Path = MANUSCRIPT) -> list[tuple[str, Path]]:
+    """Every formalism-block label declared in active manuscript sections."""
 
     labels: list[tuple[str, Path]] = []
-    for path in sorted(MANUSCRIPT.glob("*.md")):
-        if path.name == "preamble.md":
+    for path in sorted(manuscript.glob("*.md")):
+        if path.name in NON_SECTION_NAMES:
             continue
-        for match in _LAB.finditer(path.read_text(encoding="utf-8")):
+        masked = mask_literals(path.read_text(encoding="utf-8"))
+        for match in _LAB.finditer(masked):
             labels.append((match.group(1), path))
     return labels
 
