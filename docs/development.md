@@ -298,10 +298,18 @@ mutation. Every actual compiled embed must have exactly one matching accessible
 registry record: label and filename must agree when a label is present; an
 unlabeled embed needs an unambiguous filename match. Required alt text must be
 nonblank and is retained from the source record. Repeated placements remain
-covered; literal examples do not demand records. Native plates and generated
-covers share one output-basename ownership map, so neither silently replaces the
-other. PNG-only works remain supported; assembly does not require source SVGs
-or claim to measure compiled physical legibility.
+covered; literal examples do not demand records. A work may also link tracked
+manuscript plates as `figures/<basename>` beside its manuscript; assembly
+gathers those source files and retargets them into the volume's
+`../figures/<basename>` directory. An output registry supplies the accessible
+description through an exact filename record or a unique same-stem record
+adapted to the gathered basename; when a clean checkout tracks the source SVG
+without an output registry, the active embed's label and nonblank alt text
+supply the mirror record. A missing registry still refuses output-relative
+plates. Native plates and generated covers share one output-basename ownership
+map, so neither silently replaces the other. PNG-only works remain supported;
+assembly does not require source SVGs or claim to measure compiled physical
+legibility.
 
 `AssemblyReport.image_sources` contains sorted `(compiled image target, source
 Path)` pairs, including generated cover copies. Its JSON representation is an

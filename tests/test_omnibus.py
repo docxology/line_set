@@ -365,6 +365,21 @@ def test_retargeting_refuses_text_that_already_uses_the_volume_prefix() -> None:
     assert "invertible" in str(error.value)
 
 
+@pytest.mark.parametrize("target", ["figures/a.svg", "./figures/a.svg"])
+def test_retargeting_accepts_source_relative_manuscript_plates(target: str) -> None:
+    """Tracked manuscript-relative plates target the same volume directory."""
+    moved, count = retarget_figures(f"![A.]({target})\n")
+    assert count == 1
+    assert moved == f"![A.]({VOLUME_FIGURE_PREFIX}a.svg)\n"
+    assert restore_figures(moved) == f"![A.]({SOURCE_FIGURE_PREFIX}a.svg)\n"
+
+
+@pytest.mark.parametrize("target", ["figures/../secret.svg", "figures/sub/plate.svg"])
+def test_source_relative_figure_targets_must_name_a_plain_basename(target: str) -> None:
+    with pytest.raises(OmnibusError, match="plain basename"):
+        retarget_figures(f"![A.]({target})\n")
+
+
 def embedding(*names: str) -> dict[str, str]:
     """A section that really embeds each named plate."""
     body = "".join(f"![Plate.]({SOURCE_FIGURE_PREFIX}{name})\n" for name in names)
@@ -1042,6 +1057,111 @@ def test_a_name_already_in_its_own_namespace_stops_the_assembly(tmp_path: Path) 
 
 
 # ------------------------------------------------------------ written state
+
+
+def test_a_tracked_source_relative_plate_uses_its_embed_alt_text(
+    tmp_path: Path,
+) -> None:
+    """A clean checkout's manuscript figures work without an output registry."""
+    base = tmp_path / "works"
+    write_paper(base, "carrier")
+    root = write_paper(
+        base,
+        "sibling",
+        sections={
+            "00_a.md": "# A\n\n![A tracked plate.](figures/tracked.svg){#fig:tracked}\n"
+        },
+    )
+    source = root / "manuscript" / "figures" / "tracked.svg"
+    source.parent.mkdir(parents=True)
+    svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Tracked</title></svg>\n'
+    source.write_text(svg, encoding="utf-8")
+    out = tmp_path / "out"
+    report = assemble(
+        out,
+        base,
+        declaration("sibling"),
+        (),
+        wrapper_entry("carrier", 2),
+        resolver=blind_resolver(),
+        write=True,
+    )
+    assert report.figures_retargeted == 1
+    assert report.figures_copied == 1
+    assert (out / "output" / "figures" / "tracked.svg").read_text() == svg
+    assert dict(report.image_sources) == {
+        "../figures/tracked.svg": source,
+    }
+    records = json.loads(
+        (out / "output" / "figures" / "figure_registry.json").read_text()
+    )["figures"]
+    assert records == [
+        {
+            "label": "fig:sibling-tracked",
+            "filename": "tracked.svg",
+            "alt_text": "A tracked plate.",
+            "origin": "omnibus-mirror",
+        }
+    ]
+    manuscript = out / "output" / "manuscript"
+    assert any(
+        "../figures/tracked.svg){#fig:sibling-tracked}" in path.read_text()
+        for path in manuscript.glob("*.md")
+    )
+
+
+def test_a_source_relative_plate_adopts_a_matching_source_registry_record(
+    tmp_path: Path,
+) -> None:
+    """A PNG registry record supplies alt text for the tracked SVG plate."""
+    base = tmp_path / "works"
+    write_paper(base, "carrier")
+    root = write_paper(
+        base,
+        "sibling",
+        sections={"00_a.md": "# A\n\n![Tracked.](figures/tracked.svg){#fig:tracked}\n"},
+    )
+    source = root / "manuscript" / "figures" / "tracked.svg"
+    source.parent.mkdir(parents=True)
+    source.write_text("<svg/>\n", encoding="utf-8")
+    registry = root / "output" / "figures"
+    registry.mkdir(parents=True)
+    (registry / "figure_registry.json").write_text(
+        json.dumps(
+            {
+                "figures": [
+                    {
+                        "label": "fig:tracked",
+                        "filename": "tracked.png",
+                        "alt_text": "Registry supplied description.",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    assemble(
+        out,
+        base,
+        declaration("sibling"),
+        (),
+        wrapper_entry("carrier", 2),
+        resolver=blind_resolver(),
+        write=True,
+    )
+    records = json.loads(
+        (out / "output" / "figures" / "figure_registry.json").read_text()
+    )["figures"]
+    assert records == [
+        {
+            "label": "fig:sibling-tracked",
+            "filename": "tracked.svg",
+            "alt_text": "Registry supplied description.",
+            "origin": "omnibus-mirror",
+        }
+    ]
+    assert (out / "output" / "figures" / "tracked.svg").read_text() == "<svg/>\n"
 
 
 def test_written_plates_reproduce_their_source_bytes_and_a_rerun_is_clean(
@@ -1798,9 +1918,10 @@ def test_cover_prefers_a_present_png_raster_for_an_svg_configuration(
     paper = discover_paper(wrapper_entry("carrier", 1), base)
     assert paper.cover_image is not None
     assert paper.cover_image.suffix == ".png"
-    assert paper.cover_image.resolve() == (
-        root / "output" / "figures" / "line_set_cover.png"
-    ).resolve()
+    assert (
+        paper.cover_image.resolve()
+        == (root / "output" / "figures" / "line_set_cover.png").resolve()
+    )
 
 
 def test_registry_mirrors_only_copies_actual_output_plates(tmp_path: Path) -> None:
@@ -1809,9 +1930,7 @@ def test_registry_mirrors_only_copies_actual_output_plates(tmp_path: Path) -> No
     carrier = write_paper(
         base,
         "line_set",
-        sections={
-            "00_a.md": "# A\n\n![Body](../output/figures/body.png){#fig:body}\n"
-        },
+        sections={"00_a.md": "# A\n\n![Body](../output/figures/body.png){#fig:body}\n"},
         plates=("body.png", "front.png", "cover.png"),
         config=(
             "paper:\n"
@@ -1839,9 +1958,7 @@ def test_registry_mirrors_only_copies_actual_output_plates(tmp_path: Path) -> No
     registry_path = out / "output" / "figures" / "figure_registry.json"
     records = json.loads(registry_path.read_text(encoding="utf-8"))["figures"]
     generated = [
-        record
-        for record in records
-        if record["origin"] in ("omnibus-mirror", "cover")
+        record for record in records if record["origin"] in ("omnibus-mirror", "cover")
     ]
     assert {record["label"] for record in generated} == {
         "fig:line-set-body",

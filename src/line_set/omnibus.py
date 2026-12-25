@@ -55,26 +55,41 @@ NON_SECTION_NAMES: frozenset[str] = frozenset(
     {"AGENTS.md", "MANUSCRIPT_STATUS.md", "README.md", "SYNTAX.md", "preamble.md"}
 )
 
-#: A source manuscript embed points at the work's own plate directory with a
-#: relative prefix; the number of ``../`` hops depends on the manuscript layout
-#: (``docs/manuscript/`` needs two, a root ``manuscript/`` needs one).
-_SOURCE_FIGURE_RE = re.compile(r"(?<![\w/])(?:\.\./)+output/figures/")
+#: A source manuscript embed points at either the work's disposable output
+#: plate directory or its tracked manuscript plate directory. Output targets
+#: use a relative prefix whose number of ``../`` hops depends on the manuscript
+#: layout (``docs/manuscript/`` needs two, a root ``manuscript/`` needs one).
+_OUTPUT_FIGURE_RE = re.compile(r"(?<![\w/])(?:\.\./)+output/figures/")
+
+#: A tracked source-relative embed is resolved beside the manuscript itself,
+#: written as ``figures/<basename>`` (optionally with a leading ``./``).
+_MANUSCRIPT_FIGURE_RE = re.compile(r"(?<![\w/.])(?:\./)?figures/")
+
+
+def _source_figure_kind(target: str) -> str | None:
+    """Whether an embed target names output or tracked manuscript plates."""
+    if _OUTPUT_FIGURE_RE.sub("", target, count=1) != target:
+        return "output"
+    if _MANUSCRIPT_FIGURE_RE.sub("", target, count=1) != target:
+        return "manuscript"
+    return None
 
 
 def _source_figure_basename(target: str) -> str | None:
     """The plate filename an embed target names, or None if it is not one."""
-
-    if (basename := _SOURCE_FIGURE_RE.sub("", target, count=1)) != target:
-        return basename
+    for pattern in (_OUTPUT_FIGURE_RE, _MANUSCRIPT_FIGURE_RE):
+        if (basename := pattern.sub("", target, count=1)) != target:
+            return basename
     return None
 
 
 def _require_plate_basename(target: str, basename: str, *, context: str) -> str:
     """Refuse a source image target that does not name a plain basename.
 
-    The regex removes only the one-hop-or-deeper ``output/figures/`` prefix.
-    Whatever remains is a filename, never a path: ``..`` components, absolute
-    paths, separators, and empty names are refused rather than resolved.
+    The patterns remove only an output ``output/figures/`` prefix or a
+    manuscript-relative ``figures/`` prefix. Whatever remains is a filename,
+    never a path: ``..`` components, absolute paths, separators, and empty
+    names are refused rather than resolved.
     """
     if (
         not basename
@@ -227,6 +242,7 @@ _DIV_ANCHOR_DEF_RE = re.compile(r"#([A-Za-z][A-Za-z0-9]*):([A-Za-z0-9][A-Za-z0-9
 _CROSSREF_RE = re.compile(r"(?<![A-Za-z0-9_])@([A-Za-z]+):([A-Za-z0-9][A-Za-z0-9_.-]*)")
 _LINK_RE = re.compile(r"\]\(#([A-Za-z]+:[A-Za-z0-9_.-]+)\)")
 _EMBED_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+_EMBED_PARTS_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 _BIB_FIELD_RE = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z][A-Za-z0-9_-]*)\s*=\s*")
 _TOP_KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):")
 _SCALAR_RE = re.compile(r"^\s{2}([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$")
@@ -500,9 +516,10 @@ def _embed_destination(match: re.Match[str], target: str) -> str:
 def retarget_figures(text: str) -> tuple[str, int]:
     """Point figure embeds at the volume's plate directory.
 
-    The source prefix may be written at any ``../`` depth (a root
-    ``manuscript/`` writes one hop, a ``docs/manuscript/`` tree writes two);
-    the volume's embeds are always the one-hop
+    A source embed may name either disposable output plates at any ``../``
+    depth (a root ``manuscript/`` writes one hop, a ``docs/manuscript/`` tree
+    writes two) or tracked manuscript plates as ``figures/<basename>`` beside
+    the manuscript; the volume's embeds are always the one-hop
     :data:`VOLUME_FIGURE_PREFIX`. The retargeting is depth-collapsing by
     design, so the inverse is :func:`restore_figures` with the same
     canonical one-hop restore documented there.
@@ -534,11 +551,12 @@ def retarget_figures(text: str) -> tuple[str, int]:
 def restore_figures(text: str) -> str:
     """The inverse of :func:`retarget_figures` for a single-hop manuscript.
 
-    :func:`retarget_figures` collapses any ``../`` depth to the volume's
-    one-hop prefix, so the round trip restores one hop regardless of how many
-    the source wrote. The volume itself is always written at the one-hop
-    depth, so assembly round-trips exactly there; a multi-hop source section
-    in some checkout is restored to the canonical one-hop spelling instead.
+    :func:`retarget_figures` collapses any ``../`` depth and the
+    manuscript-relative ``figures/`` spelling to the volume's one-hop prefix,
+    so the round trip restores the canonical output-relative spelling. The
+    volume itself is always written at the one-hop depth, so assembly
+    round-trips exactly there; a multi-hop or tracked-source section in some
+    checkout is restored to that canonical spelling instead.
     """
 
     def restore(line: str) -> str:
@@ -1099,12 +1117,13 @@ class SourcePaper:
     """One declared work as it was found on disk, present or not.
 
     ``figures`` is read from what the manuscript embeds, resolved against the
-    work's own output directory and deduplicated — never from a directory
-    listing. ``output/`` is disposable, and in a project that assembles a
-    volume into it, it is also where every other work's plates end up. A work
-    that reported whatever was sitting in its output directory would claim to
-    ship plates it never drew, and the collision check below would then fire on
-    the assembler's own copies.
+    work's own manuscript ``figures/`` directory or its disposable output
+    directory and deduplicated — never from a directory listing. ``output/`` is
+    disposable, and in a project that assembles a volume into it, it is also
+    where every other work's plates end up. A work that reported whatever was
+    sitting in its output directory would claim to ship plates it never drew,
+    and the collision check below would then fire on the assembler's own
+    copies.
     """
 
     entry: LineEntry
@@ -1292,12 +1311,18 @@ def discover_paper(entry: LineEntry, base: Path) -> SourcePaper:
     embedded: set[Path] = set()
     for path in sections:
         for target in collect_embeds(path.read_text(encoding="utf-8")):
+            kind = _source_figure_kind(target)
             basename = _source_figure_basename(target)
-            if basename is not None:
+            if kind is not None and basename is not None:
                 basename = _require_plate_basename(
                     target, basename, context=str(path.relative_to(root))
                 )
-                embedded.add(root / "output" / "figures" / basename)
+                directory = (
+                    manuscript / "figures"
+                    if kind == "manuscript"
+                    else root / "output" / "figures"
+                )
+                embedded.add(directory / basename)
     cover_image: Path | None = None
     if source_config:
         cover_text = paper_cover_block(source_config)
@@ -1373,8 +1398,9 @@ def unbuilt_plates(paper: SourcePaper) -> tuple[Path, ...]:
     """The plates this work embeds that are not on disk in its checkout.
 
     ``output/`` is disposable in every one of these projects, so a freshly
-    cloned sibling has a manuscript and no figures at all. That is a state of
-    the checkout, not a defect in the work.
+    cloned sibling can have a manuscript and no output figures at all; tracked
+    source-relative manuscript figures are present in the checkout itself.
+    A missing plate is a state of the checkout, not a defect in the work.
     """
     return tuple(path for path in paper.figures if not path.is_file())
 
@@ -2346,9 +2372,11 @@ def _source_records(records: object) -> list[dict[str, object]]:
     A record the assembly itself wrote carries an ``origin`` stamp
     (``standalone``, ``omnibus-mirror``, or ``cover``) and is regenerated on
     the next assembly, never re-read. Everything else came from the work's
-    own figure build and feeds both registry classes below. Reading back only
-    what the build produced is what makes the written registry idempotent:
-    assembling twice in a row lands on the same bytes.
+    own figure build and feeds both registry classes below; an older record
+    that spells its accessible text ``alt`` is canonicalized to ``alt_text``
+    without editing the source file. Reading back only what the build
+    produced is what makes the written registry idempotent: assembling twice
+    in a row lands on the same bytes.
     """
     if not isinstance(records, list):
         raise OmnibusError("figure registry figures must be a list")
@@ -2359,6 +2387,15 @@ def _source_records(records: object) -> list[dict[str, object]]:
         if record.get("origin") in ("omnibus-mirror", "cover"):
             continue
         _registry_label(record)
+        alt_text = record.get("alt_text")
+        source_alt = record.get("alt")
+        if (
+            not (isinstance(alt_text, str) and alt_text.strip())
+            and isinstance(source_alt, str)
+            and source_alt.strip()
+        ):
+            record = dict(record)
+            record["alt_text"] = source_alt
         source.append(record)
     return source
 
@@ -2373,6 +2410,87 @@ def _namespaced_record(
     renamed["label"] = f"{kind}:{prefix}-{name}"
     renamed["origin"] = origin
     return renamed
+
+
+def _manuscript_figure_embeds(
+    paper: SourcePaper, names: set[str]
+) -> dict[str, list[tuple[str | None, str]]]:
+    """Read active source-relative embeds' labels and alt text for one work.
+
+    The embedded alt text is the accessible description when a work tracks
+    its manuscript plates without a figure registry. Only active prose
+    embeds count; literal examples stay literal and contribute no record.
+    """
+    details: dict[str, list[tuple[str | None, str]]] = {}
+    for path in paper.sections:
+
+        def scan(line: str) -> str:
+            for match in _EMBED_PARTS_RE.finditer(line):
+                target = match.group(2)
+                if "\x00" in target:
+                    continue
+                if _source_figure_kind(target) != "manuscript":
+                    continue
+                basename = _source_figure_basename(target)
+                if basename is None or basename not in names:
+                    continue
+                _require_plate_basename(
+                    target,
+                    basename,
+                    context=f"{paper.entry.id} manuscript figure",
+                )
+                tail = line[match.end() :].lstrip(" \t")
+                anchor = _ANCHOR_DEF_RE.match(tail)
+                label = (
+                    f"fig:{anchor.group(2)}"
+                    if anchor is not None and anchor.group(1) == "fig"
+                    else None
+                )
+                details.setdefault(basename, []).append((label, match.group(1).strip()))
+            return line
+
+        map_prose_lines(path.read_text(encoding="utf-8"), scan)
+    return details
+
+
+def _source_manuscript_record(
+    paper: SourcePaper,
+    name: str,
+    embeds: dict[str, list[tuple[str | None, str]]],
+) -> dict[str, object]:
+    """Build the accessible record for a tracked source-relative plate."""
+    entries = embeds.get(name, [])
+    labels = sorted({label for label, _ in entries if label is not None})
+    if len(labels) > 1:
+        raise OmnibusError(
+            f"{paper.entry.id} source-relative figure {name!r} is embedded "
+            f"under multiple labels: {labels}"
+        )
+    alt_texts = [alt for _, alt in entries if alt]
+    if not alt_texts:
+        raise OmnibusError(
+            f"{paper.entry.id} source-relative figure {name!r} has no "
+            "nonblank alt text in its manuscript embed"
+        )
+    return {
+        "label": labels[0] if labels else f"fig:{Path(name).stem}",
+        "filename": name,
+        "alt_text": alt_texts[0],
+    }
+
+
+def _adapted_manuscript_record(
+    record: dict[str, object], name: str
+) -> dict[str, object]:
+    """Retain a source record's accessible fields for a tracked SVG plate."""
+    adapted: dict[str, object] = {
+        "label": _registry_label(record),
+        "filename": name,
+    }
+    for key in ("alt_text", "title", "caption", "source"):
+        if key in record:
+            adapted[key] = record[key]
+    return adapted
 
 
 def namespaced_figure_registry(
@@ -2401,9 +2519,12 @@ def namespaced_figure_registry(
     Cover records the assembly generates are stamped ``cover``. Every record
     written here carries an ``origin`` stamp; on the next assembly only native
     or retained standalone records are read back (see :func:`_source_records`), so
-    the merge never compounds. A missing registry for a present work is
-    refused rather than silently dropped, because a figure the volume shows
-    must stay accessibility-covered.
+    the merge never compounds. A missing registry for a present work with
+    output-relative plates is refused rather than silently dropped, because
+    a figure the volume shows must stay accessibility-covered. Tracked
+    source-relative manuscript plates can instead take their accessible record
+    from the source registry when one exists, or from the active embed's label
+    and alt text when a clean checkout ships the SVG without a registry.
     """
     carrier = papers[0]
     standalone: list[dict[str, object]] = []
@@ -2411,33 +2532,66 @@ def namespaced_figure_registry(
     for paper in papers:
         if not paper.present:
             continue
+        embedded = {path.name for path in paper.figures}
+        manuscript_dir = _manuscript_dir(paper.root) / "figures"
+        manuscript_names = {
+            path.name for path in paper.figures if path.parent == manuscript_dir
+        }
         registry_path = (
             paper.root
             / VOLUME_FIGURES_DIR[0]
             / VOLUME_FIGURES_DIR[1]
             / "figure_registry.json"
         )
-        if not registry_path.is_file():
-            if paper.figures:
+        source: list[dict[str, object]] = []
+        if registry_path.is_file():
+            try:
+                payload = json.loads(registry_path.read_text(encoding="utf-8"))
+            except ValueError as error:
                 raise OmnibusError(
-                    f"{paper.entry.id} ships plates but no figure registry at "
-                    f"{registry_path}; the volume cannot carry its figures "
-                    "accessibility-covered"
-                )
-            continue
-        try:
-            payload = json.loads(registry_path.read_text(encoding="utf-8"))
-        except ValueError as error:
-            raise OmnibusError(f"invalid figure registry at {registry_path}") from error
-        records = (
-            payload["figures"]
-            if isinstance(payload, dict) and "figures" in payload
-            else payload
-        )
-        source = _source_records(records)
+                    f"invalid figure registry at {registry_path}"
+                ) from error
+            records = (
+                payload["figures"]
+                if isinstance(payload, dict) and "figures" in payload
+                else payload
+            )
+            source = _source_records(records)
+        elif embedded - manuscript_names:
+            raise OmnibusError(
+                f"{paper.entry.id} ships plates but no figure registry at "
+                f"{registry_path}; the volume cannot carry its figures "
+                "accessibility-covered"
+            )
+        if manuscript_names:
+            embeds = _manuscript_figure_embeds(paper, manuscript_names)
+            base_source = list(source)
+            additions: list[dict[str, object]] = []
+            replaced: set[int] = set()
+            for name in sorted(manuscript_names):
+                if any(record.get("filename") == name for record in base_source):
+                    continue
+                name_stem = Path(name).stem
+                stem_matches = []
+                for record in base_source:
+                    filename = record.get("filename")
+                    if isinstance(filename, str) and Path(filename).stem == name_stem:
+                        stem_matches.append(record)
+                if len(stem_matches) > 1:
+                    raise OmnibusError(
+                        f"{paper.entry.id} has multiple figure registry "
+                        f"records for source-relative plate {name!r}"
+                    )
+                if stem_matches:
+                    replaced.add(id(stem_matches[0]))
+                    additions.append(_adapted_manuscript_record(stem_matches[0], name))
+                else:
+                    additions.append(_source_manuscript_record(paper, name, embeds))
+            source = [
+                record for record in base_source if id(record) not in replaced
+            ] + additions
         if paper is carrier:
             standalone.extend(dict(record, origin="standalone") for record in source)
-        embedded = {path.name for path in paper.figures}
         mirror.extend(
             _namespaced_record(record, paper.prefix, "omnibus-mirror")
             for record in source
