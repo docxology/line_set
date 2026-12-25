@@ -63,7 +63,7 @@ own repositories: [red_line](https://github.com/docxology/red_line),
 [golden_line](https://github.com/docxology/golden_line),
 [white_line](https://github.com/docxology/white_line),
 [silver_line](https://github.com/docxology/silver_line),
-[violet_line](https://github.com/docxology/violet_line_public),
+[violet_line](https://github.com/docxology/violet_line),
 [blue_line](https://github.com/docxology/blue_line),
 [green_line](https://github.com/docxology/green_line),
 [copper_line](https://github.com/docxology/copper_line), and

@@ -172,7 +172,7 @@ private omnibus includes eleven works and excludes Witness:
 - [Red Line](https://github.com/docxology/red_line) — the cognitive-security registry of self-assessments
 - [White Line](https://github.com/docxology/white_line) — the absence and omission ledger
 - [Silver Line](https://github.com/docxology/silver_line) — the memory-and-succession instrument
-- [Violet Line](https://github.com/docxology/violet_line_public/releases/tag/v0.5.0) — consent ledger of affected parties. [Working paper](https://doi.org/10.5281/zenodo.25069476)
+- [Violet Line](https://github.com/docxology/violet_line/releases/tag/v0.5.0) — consent ledger of affected parties. [Working paper](https://doi.org/10.5281/zenodo.25069476)
 - [Blue Line](https://github.com/docxology/blue_line) — the stewardship instrument for maintained commitments
 - [Green Line](https://github.com/docxology/green_line) — the capacity-under-development instrument
 - [Copper Line](https://github.com/docxology/copper_line/releases/tag/v0.3.0) — finite-resource exposure arithmetic and burden attribution. [Working paper](https://doi.org/10.5281/zenodo.25069691)

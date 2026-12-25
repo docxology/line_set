@@ -103,7 +103,7 @@ identify the exact software sources used by the current reading.
 | `white_line` | line — what is absent, withheld, or unknowable (absence ledger) | <https://github.com/docxology/white_line> | `https://doi.org/10.5281/zenodo.21754242` |
 | `witness_register` | companion beside the set — co-registration without aggregation | <https://github.com/docxology/witness_register> | `https://doi.org/10.5281/zenodo.21754246` |
 | `silver_line` | memory and succession | <https://github.com/docxology/silver_line> | Not asserted here |
-| `violet_line` | consent records | <https://github.com/docxology/violet_line_public> | <https://doi.org/10.5281/zenodo.25069476> |
+| `violet_line` | consent records | <https://github.com/docxology/violet_line> | <https://doi.org/10.5281/zenodo.25069476> |
 | `blue_line` | continuing stewardship | <https://github.com/docxology/blue_line> | Not asserted here |
 | `green_line` | capacity under development | <https://github.com/docxology/green_line> | Not asserted here |
 | `copper_line` | finite-resource arithmetic and burden attribution | <https://github.com/docxology/copper_line> | <https://doi.org/10.5281/zenodo.25069691> |
