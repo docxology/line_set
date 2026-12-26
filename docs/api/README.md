@@ -2,6 +2,13 @@
 
 Use the `line_set` package to read the declared status vocabularies or check the declaration. Use the scripts to produce evidence records, figures, and the omnibus. The [package exports](../../src/line_set/__init__.py) name the public Python surface. See the [claim boundaries](../claim_boundaries.md) before interpreting a result.
 
+The complete generated reference covering every package module, including all
+`line_set.figures` modules, is the [API index](index.md). Do not hand-edit it:
+`uv run --no-sync python scripts/build_api_docs.py --write` regenerates the
+page from the standard-library AST, and `--check` fails when the committed file
+differs. CI runs `--check`, and [`tests/test_api_docs.py`](../../tests/test_api_docs.py)
+covers completeness and drift detection.
+
 ## Python package
 
 | Interface | Contract |
@@ -35,6 +42,7 @@ These entry points are run from a Line Set checkout. The [development guide](../
 
 | Entry point | Inputs and outputs |
 | --- | --- |
+| [`scripts/build_api_docs.py`](../../scripts/build_api_docs.py) | Write or check (`--write`/`--check`) the generated [`docs/api/index.md`](index.md) from the package AST. Exit nonzero when the committed page is stale. |
 | [`scripts/check_registry.py`](../../scripts/check_registry.py) | Print offline structural check results and the registry digest. Exit nonzero if a check fails. |
 | [`scripts/check_set.py`](../../scripts/check_set.py) | Print a reading and live check results. Use `--imports-only` for ordinary imports, `--as-of` for an explicit date, or `--require-pinned` to require pinned sources as well. Exit nonzero for a reading other than `SET_LEGIBLE` or a failed check. |
 | [`scripts/record_reading.py`](../../scripts/record_reading.py) | Record a complete legible and pinned reading via the [recorder](../../src/line_set/recording.py). The full record uses schema `2.0`. Use `--as-of` to set an ISO review date. By default the recorder uses the manuscript review date in `config.yaml`. Use `--withhold-source` for the defined `2.0-public` view, `--out` to set its destination, and `--check` to compare with an existing record without writing. See [evidence and replay](../evidence/README.md). |

@@ -101,6 +101,39 @@ def _pinned_live_record(held: dict) -> dict:
     return current
 
 
+def test_manuscript_config_puts_frontmatter_first_without_duplicates() -> None:
+    config = (MANUSCRIPT / "config.yaml").read_text(encoding="utf-8")
+    frontmatter = json.loads(
+        re.search(r"^  frontmatter:\s*(\[.*\])$", config, re.MULTILINE).group(1)
+    )
+    block = config.split("\nfiles:\n", 1)[1]
+    files = [
+        line.strip()[2:] for line in block.splitlines() if line.strip().startswith("- ")
+    ]
+    assert frontmatter == [
+        "00a_atlas_roster.md",
+        "00b_atlas_reader.md",
+        "00c_atlas_evidence.md",
+    ]
+    assert files[: len(frontmatter)] == frontmatter
+    assert files.index("00_abstract.md") == len(frontmatter)
+    body = files[len(frontmatter) :]
+    assert body == sorted(body)
+    assert body[0] == "00_abstract.md"
+    assert body[-1] == "99_references.md"
+    active = {
+        path.name
+        for path in MANUSCRIPT.glob("*.md")
+        if path.name not in NON_SECTION_NAMES
+    }
+    assert set(files) == active
+    assert len(files) == len(set(files))
+    for name in files:
+        path = MANUSCRIPT / name
+        assert path.is_file(), name
+        assert path.stat().st_size > 0, name
+
+
 def test_bibliography_references_resolve() -> None:
     from tests.test_formalism import blocks
 

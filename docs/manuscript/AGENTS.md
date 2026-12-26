@@ -3,7 +3,20 @@
 Markdown sources for the Line Set paper. The manuscript explains what the line set
 is, reads the sibling packages, and checks for shared-token collisions.
 
-## Composition order (lexical filename order)
+## Composition order
+
+The Template places `paper.frontmatter` pages between the cover and the table
+of contents, in the order listed there; the remaining body sections follow in
+lexical filename order. `files` in `config.yaml` records that combined order
+without duplicates.
+
+Frontmatter pages (in `paper.frontmatter` order):
+
+- `00a_atlas_roster.md` — opening roster of the declared instruments and wrapper
+- `00b_atlas_reader.md` — reader stages and status precedence
+- `00c_atlas_evidence.md` — held public reading census and evidence plate
+
+Body sections:
 
 - `00_abstract.md` — abstract
 - `01_introduction.md` — introduction: keeping independent instruments separate

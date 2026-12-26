@@ -56,11 +56,13 @@ metadata:
   geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
 
 # Standard reading-order manuscript record (docxology public-repository standard).
+# The paper.frontmatter atlas pages open the paper before the abstract, matching
+# the Template discovery order.
 files:
-  - 00_abstract.md
   - 00a_atlas_roster.md
   - 00b_atlas_reader.md
   - 00c_atlas_evidence.md
+  - 00_abstract.md
   - 01_introduction.md
   - 01b_the_set.md
   - 02_method.md

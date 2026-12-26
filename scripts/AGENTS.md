@@ -6,6 +6,7 @@ Every file in `scripts/` is a thin CLI over `src/`. Business logic belongs in
 ## Files
 
 - `__init__.py` — package marker
+- `build_api_docs.py` — calls `line_set.api_docs` to write or check the generated `docs/api/index.md`
 - `build_figures.py` — calls `line_set.figures.build_figures()` and prints the output paths
 - `build_omnibus.py` — validates the omnibus plan by default and generates `output/manuscript/` with `--write`
 - `check_registry.py` — runs structural checks over `LINE_SET` and `SHARED_TOKENS`
@@ -20,6 +21,7 @@ Every file in `scripts/` is a thin CLI over `src/`. Business logic belongs in
 uv run pytest tests/ --cov=src --cov-fail-under=90 --cov-report=term-missing
 uv run ruff check src tests scripts && uv run ruff format --check src tests scripts
 uv run python scripts/check_registry.py
+uv run python scripts/build_api_docs.py --check
 uv run python scripts/build_figures.py
 uv run python scripts/build_omnibus.py
 ```

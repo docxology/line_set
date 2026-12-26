@@ -2,7 +2,7 @@
 
 This document is the normative standard for repositories in the `docxology`
 fleet. It is aligned with `docxology/template` (the manuscript-rendering and
-research-codebase meta-repo) and demonstrated by this repository,
+research-codebase meta-repo) and demonstrated by
 `docxology/template_docxology_public`. The conformance checker in
 `src/template_docxology_public/compliance.py` and `compliance_profile.yaml`
 implement the machine-checkable subset.
@@ -27,7 +27,7 @@ Requirement words: **MUST** = required (checker failure if absent),
 | File | Requirement | Purpose |
 | --- | --- | --- |
 | `README.md` | MUST | Front door; MUST mention docs (`docs/`), tests, license, and citation |
-| `LICENSE` | MUST | OSI-approved license (Apache-2.0 for docxology) |
+| `LICENSE` | MUST | OSI-approved license declared by the repository's actual license set |
 | `CITATION.cff` | MUST | CFF 1.2.0 with `title`, `authors`, `license`, `repository-code`, `version` |
 | `CHANGELOG.md` | MUST | Keep a Changelog format; newest released heading matches the package version; keeps `Unreleased` (SHOULD) |
 | `AGENTS.md` | MUST | Working rules for human and AI contributors |
@@ -64,7 +64,7 @@ Standalone public repositories carry their manuscript sources under
 | Path | Requirement | Purpose |
 | --- | --- | --- |
 | `docs/manuscript/README.md` | MUST | How the manuscript is built, validated, and rendered |
-| `docs/manuscript/config.yaml` | MUST | `paper.title`, `paper.version`, `authors` (non-empty), `files` (ordered list, non-empty), `publication` (SHOULD) |
+| `docs/manuscript/config.yaml` | MUST | `paper.title`, `paper.version`, `authors` (non-empty), `files` (ordered list, non-empty; `paper.frontmatter` pages, when present, come first in Template order), `publication` (SHOULD) |
 | `docs/manuscript/references.bib` | MUST | Non-empty BibTeX bibliography |
 | `docs/manuscript/<section>.md` | MUST | Every file listed in `files` exists, is non-empty, and stays inside `docs/manuscript/` |
 | `docs/manuscript/figures/` | SHOULD | Figure assets or figure registry |
@@ -73,11 +73,17 @@ Additional rules:
 
 - No unresolved result placeholders such as `{{token}}` or `<<TOKEN>>` may
   remain in manuscript sections.
-- Rendered output belongs under `output/manuscript/` (ignored, regenerable) and
-  MUST include a deterministic `render_manifest.json` with SHA-256 digests of
-  sources, bibliography, config, and outputs.
-- `scripts/render_manuscript.py` (or an equivalent documented script) MUST
-  validate, render, and verify (`--check`) the manuscript offline.
+- Rendered output belongs under `output/` (ignored, regenerable) and MUST NOT
+  be hand-edited. A repository that renders with the pinned external
+  `docxology/template` engine retains its validation receipts under
+  `output/reports/`; a repository-provided renderer MUST write and verify
+  deterministic output digests.
+- Repositories render and validate through the pinned `docxology/template`
+  pipeline (`scripts/pipeline/stage_03_render.py`,
+  `scripts/pipeline/stage_04_validate.py`) as documented in
+  `docs/development.md`, then scan rendered outputs with
+  `scripts/check_render_smoke.py`. A repository MAY provide an equivalent
+  documented local renderer instead, but every documented command MUST exist.
 - `config.yaml` metadata is compatible with the rendering pipeline in
   `docxology/template`; repositories migrating from the template MUST keep the
   hydrated sources and figure/evidence registries consistent with what the
@@ -89,9 +95,10 @@ Additional rules:
   generated.
 - `docs/api/index.md` SHOULD be a complete API reference generated from the
   package (for Python: modules, public functions, signatures, summaries).
-- Generated API docs MUST be reproducible: `scripts/build_api_docs.py --check`
-  MUST fail when committed docs differ from generator output. Never hand-edit
-  generated API docs.
+- Generated API docs MUST be reproducible:
+  `uv run --no-sync python scripts/build_api_docs.py --check` MUST fail when
+  committed docs differ from generator output. Never hand-edit generated API
+  docs.
 
 ## 6. Tests and CI contract
 
@@ -125,8 +132,9 @@ Additional rules:
 
 ## 8. Licensing, citation, and integrity
 
-- LICENSE MUST be OSI-approved; docxology defaults to Apache-2.0 for code and
-  mixed public repositories unless a repository declares otherwise.
+- LICENSE MUST be OSI-approved. Repositories MUST declare their actual license
+  set consistently in `LICENSE`, `pyproject.toml`, `CITATION.cff`, and
+  `codemeta.json` (for example MIT + CC-BY-4.0 for mixed code and prose).
 - `CITATION.cff` MUST carry accurate title, authors, repository code, license,
   and version; DOIs MUST NOT be invented.
 - `AGENTS.md` MUST prohibit secrets in tracked files, force-pushes, moving
@@ -148,12 +156,15 @@ meta-repo. Compliance with its conventions means, at minimum:
 
 ## 10. Fleet conformance workflow
 
-Run the checker against one repository or a directory of checkouts:
+The canonical conformance checker lives in
+`docxology/template_docxology_public` (`scripts/check_compliance.py`). Run it
+from a checkout of that repository against one repository or a directory of
+checkouts:
 
 ```bash
-python scripts/check_compliance.py --root /path/to/repo
-python scripts/check_compliance.py --root /path/to/repo --json
-python scripts/check_compliance.py --fleet /Volumes/GitVault/Username/docxology/Public
+uv run --no-sync python scripts/check_compliance.py --root /path/to/repo
+uv run --no-sync python scripts/check_compliance.py --root /path/to/repo --json
+uv run --no-sync python scripts/check_compliance.py --fleet /path/to/docxology/Public
 ```
 
 Discovery issues across the fleet use five severity labels in the title prefix:
@@ -172,7 +183,7 @@ Discovery issues across the fleet use five severity labels in the title prefix:
 - [ ] docs/README.md, docs/documentation-index.md, docs/repository-standard.md, docs/verification.md
 - [ ] docs/guides/ (≥2), docs/releases/, docs/manuscript/, docs/api/
 - [ ] docs/manuscript/config.yaml valid; sections and references present; no placeholders
-- [ ] scripts: version check, API docs check, manuscript validate/render/check, compliance check
+- [ ] API docs check (`scripts/build_api_docs.py --check`), external pinned Template render/validate and `scripts/check_render_smoke.py`
 - [ ] tests/ with real tests; .github/workflows CI runs tests and checks
 - [ ] Version consistent in pyproject, package, CITATION.cff, CHANGELOG.md
-- [ ] `python scripts/check_compliance.py --root .` passes all required checks
+- [ ] The canonical checker in `docxology/template_docxology_public` passes with `--root .`

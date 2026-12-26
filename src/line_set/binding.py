@@ -566,19 +566,26 @@ class ImportResolver:
     def _provenance(self, name: str, module: ModuleType) -> BindingProvenance:
         origin = vars(module).get("__file__")
         distribution = distribution_version = revision = None
-        policy = "explicit-source-paths" if self.search_paths else "normal-import"
+        policy = "normal-import"
+        resolved_origin: Path | None = None
         if isinstance(origin, str):
-            path = Path(origin).resolve()
-            for parent in path.parents:
+            resolved_origin = Path(origin).resolve()
+            for parent in resolved_origin.parents:
                 receipt = parent / ".line-set-source.json"
                 if receipt.is_file():
                     source = json.loads(receipt.read_text(encoding="utf-8"))
                     revision = source.get("revision")
                     if not valid_source_revision(revision):
                         raise ValueError("source receipt has no full commit revision")
-                    origin = f"{name}/{path.relative_to(parent).as_posix()}"
+                    origin = f"{name}/{resolved_origin.relative_to(parent).as_posix()}"
                     policy = "pinned-source-snapshot"
                     break
+        if policy == "normal-import" and resolved_origin is not None:
+            if any(
+                resolved_origin.is_relative_to(Path(root).resolve())
+                for root in self.search_paths
+            ):
+                policy = "explicit-source-paths"
         if policy == "normal-import":
             names = importlib.metadata.packages_distributions().get(name, [])
             if len(names) == 1:

@@ -9,6 +9,24 @@ from pathlib import Path
 
 SVG = "{http://www.w3.org/2000/svg}"
 
+#: Native ink widths shared across plates and tests in one process. An
+#: exported-element PNG width depends on the text and its font/style attributes,
+#: not on canvas position, anchor, or which SVG carries the node.
+_WIDTH_CACHE: dict[tuple[object, ...], int] = {}
+
+
+def _text_key(node: ET.Element) -> tuple[object, ...]:
+    return (
+        node.text,
+        tuple(
+            sorted(
+                (name, value)
+                for name, value in node.attrib.items()
+                if name not in {"id", "x", "y", "text-anchor"}
+            )
+        ),
+    )
+
 
 def _layout_problems(source: Path, scratch: Path) -> list[str]:
     root = ET.parse(source).getroot()
@@ -27,19 +45,10 @@ def _layout_problems(source: Path, scratch: Path) -> list[str]:
     ET.ElementTree(root).write(measured, encoding="utf-8", xml_declaration=True)
     boxes = []
     problems = []
-    widths = {}
     for index, node in enumerate(texts):
-        key = (
-            node.text,
-            tuple(
-                sorted(
-                    (name, value)
-                    for name, value in node.attrib.items()
-                    if name not in {"id", "x", "y", "text-anchor"}
-                )
-            ),
-        )
-        if key not in widths:
+        text_key = _text_key(node)
+        ink_width = _WIDTH_CACHE.get(text_key)
+        if ink_width is None:
             result = subprocess.run(
                 [
                     os.environ.get("LINE_SET_RSVG_CONVERT", "rsvg-convert"),
@@ -51,8 +60,8 @@ def _layout_problems(source: Path, scratch: Path) -> list[str]:
                 check=True,
                 timeout=30,
             )
-            widths[key] = struct.unpack(">II", result.stdout[16:24])[0]
-        ink_width = widths[key]
+            ink_width = struct.unpack(">II", result.stdout[16:24])[0]
+            _WIDTH_CACHE[text_key] = ink_width
         x, y = (float(node.attrib[key]) for key in ("x", "y"))
         size = float(node.attrib["font-size"].removesuffix("px"))
         anchor = node.attrib.get("text-anchor", "start")
@@ -106,6 +115,24 @@ def test_every_built_plate_keeps_rendered_text_within_horizontal_bounds(
         if (found := _layout_problems(path, tmp_path))
     }
     assert not problems, json.dumps(problems, indent=2)
+
+
+def test_same_text_at_two_font_sizes_is_measured_separately(tmp_path: Path) -> None:
+    """The width cache is keyed by font attributes, not text alone."""
+    source = tmp_path / "font-sizes.svg"
+    source.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" '
+        'width="200" height="100">'
+        '<text x="10" y="20" font-family="Arial, sans-serif" font-size="10px">'
+        "WWWWWWWWWW</text>"
+        '<text x="10" y="80" font-family="Arial, sans-serif" font-size="40px">'
+        "WWWWWWWWWW</text></svg>",
+        encoding="utf-8",
+    )
+    scratch = tmp_path / "measured"
+    scratch.mkdir()
+    problems = _layout_problems(source, scratch)
+    assert any("viewport overflow" in item for item in problems), problems
 
 
 def test_rendered_layout_gate_detects_real_overflow_and_overlap(tmp_path: Path) -> None:

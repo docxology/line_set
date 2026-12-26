@@ -17,7 +17,7 @@ markers.
 - `reader.py` defines `read_set(lines=LINE_SET, shared=SHARED_TOKENS, *, resolver=None, as_of=None)`, `exemption_for()`, `READER_STAGES`, and `STATUS_PRECEDENCE`.
 - `registry.py` defines `LINE_SET`, `SHARED_TOKENS`, `WRAPPER_LINE`, `line_ids()`, and `find_line()`.
 - `serialization.py` defines `canonical_registry()`, `registry_digest()`, `canonical_reading()`, and `reading_digest()`.
-- `version.py` defines `__version__` and `SET_VERSION`.
+- `__init__.py` declares the package `__version__`; `version.py` re-exports it and defines `SET_VERSION`.
 
 ## Invariants
 

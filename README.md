@@ -1,6 +1,6 @@
 # Line Set
 
-**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [MIT License](LICENSE) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
+**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [MIT + CC-BY-4.0 License](LICENSE) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
@@ -91,10 +91,12 @@ to build the figures. From a fresh clone with no line packages installed:
 ```bash
 uv sync --locked
 export LINE_SET_SIBLINGS="$(mktemp -d)"
-uv run python scripts/check_registry.py
-uv run pytest tests/ --cov=src --cov-branch --cov-report=term-missing
-uv run python scripts/build_figures.py
-uv run python scripts/check_set.py --imports-only
+uv run --no-sync python scripts/check_registry.py
+uv run --no-sync python scripts/gen_formalism_ledger.py
+uv run --no-sync python scripts/build_api_docs.py --check
+uv run --no-sync pytest tests/ --cov=src --cov-branch --cov-report=term-missing
+uv run --no-sync python scripts/build_figures.py
+uv run --no-sync python scripts/check_set.py --imports-only
 ```
 
 The offline registry and test gates pass. The final command reports
@@ -181,4 +183,4 @@ private omnibus includes eleven works and excludes Witness:
 
 ## License and tests
 
-Line Set is released under the MIT License (see `LICENSE`). Run `uv sync --locked --dev` and `uv run --no-sync pytest tests/` (plus `ruff`/`mypy` gates in `docs/verification.md`) to verify the package.
+Line Set is released under the MIT License for code and CC BY 4.0 for prose (see `LICENSE`). Run `uv sync --locked --dev` and `uv run --no-sync pytest tests/` (plus `ruff`/`mypy` gates in `docs/verification.md`) to verify the package.

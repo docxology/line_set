@@ -12,6 +12,7 @@ uv run ruff format --check src tests scripts
 uv run mypy src/line_set
 uv run python scripts/check_registry.py
 uv run python scripts/gen_formalism_ledger.py
+uv run python scripts/build_api_docs.py --check
 uv run python scripts/build_figures.py
 ```
 

@@ -10,6 +10,7 @@ uv run python scripts/build_figures.py    # deterministic SVG/PNG pairs into out
 uv run python scripts/record_reading.py   # write docs/manuscript/reading_record.json
 uv run python scripts/build_omnibus.py    # validate and report the omnibus plan
 uv run python scripts/gen_formalism_ledger.py   # regenerate data/formalism_claim_ledger.json
+uv run python scripts/build_api_docs.py --check # verify docs/api/index.md is current
 uv run python scripts/check_render_smoke.py     # scan rendered output for tokens/?? refs
 ```
 
@@ -21,7 +22,9 @@ a held one. `build_figures.py` needs `rsvg-convert` on `PATH`, not the siblings,
 and fails closed with install guidance if the rasterizer is absent.
 `record_reading.py` needs every declared line readable and refuses to write a
 record of a reading it could not take; `--check` compares the record on disk
-against a live reading without rewriting it. `check_render_smoke.py` scans
+against a live reading without rewriting it. `build_api_docs.py --write`
+regenerates `docs/api/index.md` from the package AST with the standard library;
+`--check` fails when the committed file differs. `check_render_smoke.py` scans
 rendered Markdown, HTML, and PDF text for unresolved `{{...}}` tokens and `??`
 cross-references, and fails closed when no rendered output is present; it does
 not render anything itself.

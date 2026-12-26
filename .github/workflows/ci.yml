@@ -46,9 +46,15 @@ jobs:
           LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
         run: uv run --no-sync python scripts/check_registry.py
       - name: Formalism ledger is current
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
         run: |
           uv run --no-sync python scripts/gen_formalism_ledger.py
           git diff --exit-code -- data/formalism_claim_ledger.json
+      - name: API docs are current
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
+        run: uv run --no-sync python scripts/build_api_docs.py --check
       - name: Build figures
         env:
           LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings

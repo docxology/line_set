@@ -3,6 +3,10 @@
 One module per family of plate, plus `__init__.py`, which assembles the plate
 list and its declared provenance.
 
+- `atlas.py` — `atlas_roster`, `atlas_reader`, `atlas_evidence`. The opening
+  frontmatter plates, drawn from the declaration, reader contract, and held
+  public reading.
+- `cover.py` — `line_set_cover`. Drawn from the declared lines alone.
 - `declaration.py` — `set_compass`, `two_orders`. Drawn from the declared
   lines alone; neither imports a sibling package.
 - `pipeline.py` — `set_reading_pipeline`. Drawn from `READER_STAGES` and

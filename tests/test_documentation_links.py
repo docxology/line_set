@@ -149,6 +149,41 @@ def test_the_scan_found_documents_and_links_to_check() -> None:
     assert len(links) > 20, links
 
 
+def test_documentation_index_links_every_maintained_page_once() -> None:
+    """A complete index must cover maintained docs and avoid duplicate links."""
+    docs = PROJECT_ROOT / "docs"
+    index = docs / "documentation-index.md"
+    targets = [
+        target.partition("#")[0]
+        for target in link_targets(index.read_text(encoding="utf-8"))
+        if not target.startswith(NON_PATH_PREFIXES)
+    ]
+    assert len(targets) == len(set(targets)), "duplicate link in documentation index"
+    linked = {(index.parent / target).resolve() for target in targets}
+    maintained = []
+    for path in sorted(docs.rglob("*.md")):
+        relative = path.relative_to(PROJECT_ROOT)
+        if (
+            relative.parts[:3] == ("docs", "releases", "evidence")
+            and len(relative.parts) > 4
+        ):
+            continue
+        maintained.append(path.resolve())
+    missing = [
+        path.relative_to(PROJECT_ROOT).as_posix()
+        for path in maintained
+        if path not in linked
+    ]
+    assert not missing, f"maintained docs missing from index: {missing}"
+
+
+def test_api_readme_links_the_generated_index_and_checks() -> None:
+    text = (PROJECT_ROOT / "docs" / "api" / "README.md").read_text(encoding="utf-8")
+    assert "[API index](index.md)" in text
+    assert "scripts/build_api_docs.py" in text
+    assert "tests/test_api_docs.py" in text
+
+
 # ------------------------------------------------------------- containment
 
 

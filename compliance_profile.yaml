@@ -1,5 +1,6 @@
 # Compliance profile for docxology public repositories.
-# Read by scripts/check_compliance.py; keep in sync with docs/repository-standard.md.
+# Audited by the canonical checker in docxology/template_docxology_public;
+# keep in sync with docs/repository-standard.md.
 standard: docxology-public-repository-standard
 standard_version: "0.1.0"
 inherits: docxology/template
@@ -37,13 +38,19 @@ recommended_files:
 
 tests:
   minimum_test_files: 1
-  command: "pytest"
+  command: "uv run --no-sync pytest"
 
 manuscript:
   root: docs/manuscript
   config: docs/manuscript/config.yaml
   bibliography: docs/manuscript/references.bib
-  render_manifest: output/manuscript/render_manifest.json
+  renderer:
+    repository: "https://github.com/docxology/template"
+    revision: "9a258000e7d762e77f554fe416d1aa21f269d7ee"
+    commands:
+      - "uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/line_set --skip-manuscript-hydration"
+      - "uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/line_set"
+  render_smoke: "uv run --no-sync python scripts/check_render_smoke.py"
 
 versioning:
   scheme: semver-or-calver
@@ -51,12 +58,15 @@ versioning:
     - pyproject.toml
     - CITATION.cff
     - CHANGELOG.md
-    - src/<package>/__init__.py
+    - src/line_set/__init__.py
+    - src/line_set/version.py
+    - docs/manuscript/config.yaml
+    - .zenodo.json
 
 api_docs:
   directory: docs/api
   generated_index: docs/api/index.md
-  command: "python scripts/build_api_docs.py --check"
+  command: "uv run --no-sync python scripts/build_api_docs.py --check"
 
 severity_levels:
   - critical

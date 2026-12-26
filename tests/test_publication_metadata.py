@@ -12,9 +12,11 @@ import tomllib
 from pathlib import Path
 
 from line_set import SET_VERSION, __version__
+from line_set import version as version_module
 
 ROOT = Path(__file__).resolve().parents[1]
 CITATION = ROOT / "CITATION.cff"
+CODEMETA = ROOT / "codemeta.json"
 ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
 PUBLICATION = ROOT / "docs" / "publication.md"
@@ -164,6 +166,10 @@ def test_the_four_version_statements_agree() -> None:
     assert _config_paper_version() == __version__
 
 
+def test_the_version_module_re_exports_the_package_version() -> None:
+    assert version_module.__version__ == __version__
+
+
 def test_the_architecture_overview_names_the_current_edition() -> None:
     text = ARCHITECTURE.read_text(encoding="utf-8")
     assert f"v{__version__} · set {SET_VERSION}" in text
@@ -241,6 +247,82 @@ def test_historical_sibling_dois_are_labeled_historical() -> None:
             assert labeled, (sibling, doi)
             assert doi in publication, (sibling, doi)
             assert doi not in _zenodo_dois(), (sibling, doi)
+
+
+def _codemeta() -> dict:
+    return json.loads(CODEMETA.read_text(encoding="utf-8"))
+
+
+def test_codemeta_matches_pyproject_citation_and_the_dual_license() -> None:
+    """CodeMeta carries the real package description, version, URL, and licenses."""
+    codemeta = _codemeta()
+    project = _pyproject()["project"]
+    repository = f"https://github.com/docxology/{SELF}"
+    assert codemeta["@context"] == "https://doi.org/10.5063/schema/codemeta-2.0"
+    assert codemeta["@type"] == "SoftwareSourceCode"
+    assert codemeta["name"] == project["name"] == SELF
+    assert codemeta["description"] == project["description"]
+    assert "Source edition" not in codemeta["description"]
+    assert codemeta["version"] == project["version"] == __version__
+    assert codemeta["version"] == _cff_field("version")
+    assert codemeta["codeRepository"] == repository
+    license_value = codemeta["license"]
+    licenses = license_value if isinstance(license_value, list) else [license_value]
+    assert sorted(licenses) == sorted(
+        f"https://spdx.org/licenses/{name}" for name in _citation_licenses()
+    )
+    assert set(licenses) == {
+        "https://spdx.org/licenses/MIT",
+        "https://spdx.org/licenses/CC-BY-4.0",
+    }
+    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert "dateCreated" not in codemeta
+
+
+def test_no_compliance_prefixed_identity_or_placeholder_is_shipped() -> None:
+    """Compliance scaffolding must not leak into active public surfaces."""
+    skip_dirs = {
+        ".git",
+        ".venv",
+        "output",
+        "htmlcov",
+        "__pycache__",
+        ".pytest_cache",
+        ".ruff_cache",
+        "node_modules",
+        "graft",
+    }
+    text_suffixes = {
+        ".py",
+        ".md",
+        ".toml",
+        ".cff",
+        ".json",
+        ".yaml",
+        ".yml",
+        ".bib",
+        ".txt",
+        ".sh",
+        ".cfg",
+    }
+    offenders = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix not in text_suffixes:
+            continue
+        if any(part in skip_dirs for part in path.parts):
+            continue
+        if path == Path(__file__):
+            continue
+        relative = path.relative_to(ROOT)
+        if relative.parts[:3] == ("docs", "releases", "evidence"):
+            continue
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "compliance-" in content or "Generated-by-hand" in content:
+            offenders.append(str(relative))
+    assert not offenders, f"compliance scaffold or placeholder in: {offenders}"
 
 
 def test_the_license_declares_both_halves() -> None:
@@ -342,9 +424,14 @@ def test_no_absolute_local_path_is_shipped() -> None:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        # Derive the machine-local prefix at runtime to avoid hardcoding
-        # a path literal that would trip the lexical no-local-path guards.
-        _home_parent = str(Path.home().parent) + "/"
-        if _home_parent in content:
+        # Derive the machine-local home prefix at runtime and also refuse
+        # common fleet-mounted or Linux home prefixes. The test file itself is
+        # excluded above so these literals cannot trip its own guard.
+        local_prefixes = (
+            str(Path.home().parent) + "/",
+            "/Volumes/",
+            "/home/",
+        )
+        if any(prefix in content for prefix in local_prefixes):
             offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, f"absolute local paths in: {offenders}"

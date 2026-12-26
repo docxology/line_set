@@ -43,16 +43,21 @@ DEFAULT_DIGEST_BODY = (
 
 
 @contextmanager
-def import_sandbox() -> Iterator[None]:
+def import_sandbox(
+    extra_paths: Sequence[str | Path] = (),
+) -> Iterator[None]:
     """Restore ``sys.path`` and ``sys.modules`` when the block exits.
 
     Only modules imported inside the block are removed; nothing that was
     already imported is touched. ``invalidate_caches`` is called on the way out
     so a later block writing a package of the same name at a different path is
-    not answered from the import system's directory cache.
+    not answered from the import system's directory cache. Optional
+    ``extra_paths`` are prepended for the block and removed on exit.
     """
     saved_path = list(sys.path)
     saved_modules = frozenset(sys.modules)
+    if extra_paths:
+        sys.path[:] = [str(path) for path in extra_paths] + sys.path
     try:
         yield
     finally:

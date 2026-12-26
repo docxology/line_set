@@ -2,9 +2,9 @@
 
 The plates are assembled by :func:`line_set.figures.plates.figure_plates` when
 a build asks for them, so importing this package neither imports a sibling line
-package nor touches ``sys.path``. Two of the five plates are drawn from a live
-reading; the other three are drawn from the declaration and from the reader's
-own stage and precedence tuples.
+package nor touches ``sys.path``. The eleven plates cover the opening atlas,
+the declaration and reader contract, live and held readings, the exemption and
+self-application checks, and the cover.
 """
 
 from __future__ import annotations

@@ -8,6 +8,8 @@ Nothing here evaluates anything. A reading reports which declared
 vocabularies were legible and whether any two of them overlapped.
 """
 
+__version__ = "0.9.1"
+
 from .binding import (
     DIGEST_ATTRS,
     LINE_PACKAGE_SUFFIX,
@@ -93,7 +95,7 @@ from .serialization import (
     validate_reading,
 )
 from .admission import DeclarationError, admit_declaration, declaration_problems
-from .version import SET_VERSION, __version__
+from .version import SET_VERSION
 
 __all__ = [
     "BindingProvenance",

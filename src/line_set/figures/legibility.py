@@ -55,6 +55,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .._markdown_spans import mask_literals
+from ..omnibus import (
+    NON_SECTION_NAMES,
+    OmnibusError,
+    _manuscript_dir,
+    _yaml_scalar,
+)
 
 #: TeX points per inch. The ``geometry`` package and LaTeX font sizes agree on
 #: this unit, so no conversion is needed anywhere downstream.
@@ -291,19 +297,10 @@ def parse_frontmatter_names(config_text: str) -> frozenset[str]:
 
 def _yaml_string(raw: str) -> str:
     """Decode one single-line YAML string scalar for a path-like value."""
-    value = raw.strip()
-    if not value or value.startswith("#"):
-        return ""
-    if value[0] in ("'", '"'):
-        quote = value[0]
-        end = value.find(quote, 1)
-        if end == -1:
-            raise ValueError("unterminated quoted cover image path")
-        rest = value[end + 1 :]
-        if rest.strip() and not rest.lstrip().startswith("#"):
-            raise ValueError("unexpected text after quoted cover image path")
-        return value[1:end]
-    return re.split(r"[ \t]+#", value, maxsplit=1)[0].rstrip()
+    try:
+        return _yaml_scalar(raw)
+    except OmnibusError as error:
+        raise ValueError(str(error)) from error
 
 
 def _cover_image_declaration(config_text: str) -> tuple[str, int] | None:
@@ -366,6 +363,8 @@ def parse_embeds(
     """
     embeds: list[EmbedOccurrence] = []
     for source in sorted(manuscript_dir.glob("*.md")):
+        if source.name in NON_SECTION_NAMES:
+            continue
         placement = "front_matter" if source.name in frontmatter else "auto"
         embeds.extend(
             parse_embed_text(
@@ -555,9 +554,7 @@ def measure_project(project_root: Path) -> tuple[FigureLegibility, ...]:
     This does not qualify a compiled volume. Use measure_surface with the
     assembly plan's placements, source SVGs and generated carrier config.
     """
-    manuscript = project_root / "docs" / "manuscript"
-    if not manuscript.is_dir():
-        manuscript = project_root / "manuscript"
+    manuscript = _manuscript_dir(project_root)
     config_path = manuscript / "config.yaml"
     config_text = config_path.read_text(encoding="utf-8")
     occurrences = list(

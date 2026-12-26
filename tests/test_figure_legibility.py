@@ -169,6 +169,90 @@ def test_frontmatter_names_and_cover_image_are_read_from_the_paper_block() -> No
     assert parse_cover_image(config) == "../output/figures/cover.svg"
 
 
+def test_parse_embeds_skips_operational_markdown_files(tmp_path: Path) -> None:
+    """Operational pages are never treated as manuscript placements."""
+    manuscript = tmp_path / "manuscript"
+    manuscript.mkdir()
+    embed = "![Operational](../output/figures/plate.png){#fig:op}\n"
+    for name in (
+        "AGENTS.md",
+        "MANUSCRIPT_STATUS.md",
+        "README.md",
+        "SYNTAX.md",
+        "preamble.md",
+    ):
+        (manuscript / name).write_text(embed, encoding="utf-8")
+    (manuscript / "01_body.md").write_text(
+        "![Body](../output/figures/plate.png){#fig:body}\n", encoding="utf-8"
+    )
+    items = parse_embeds(manuscript)
+    assert [(item.label, Path(item.source).name) for item in items] == [
+        ("fig:body", "01_body.md")
+    ]
+
+
+def test_configured_cover_scalar_uses_shared_yaml_quote_decoding() -> None:
+    """Quoted YAML escapes decode the same way the omnibus reader decodes them."""
+    cases = [
+        (
+            '"../output/figures/cover \\"quoted\\".svg"',
+            '../output/figures/cover "quoted".svg',
+        ),
+        ("'../output/figures/it''s.svg'", "../output/figures/it's.svg"),
+        (
+            r'"../output/figures/\u0063over.svg"',
+            "../output/figures/cover.svg",
+        ),
+    ]
+    for raw, expected in cases:
+        config = _CONFIG.format(fraction=0.92).replace(
+            '  title: "Planted"\n',
+            f'  title: "Planted"\n  cover:\n    image: {raw}\n',
+        )
+        assert parse_cover_image(config) == expected
+
+
+def test_configured_cover_scalar_refuses_unsupported_yaml_nodes() -> None:
+    config = _CONFIG.format(fraction=0.92).replace(
+        '  title: "Planted"\n',
+        '  title: "Planted"\n  cover:\n    image: |\n',
+    )
+    with pytest.raises(ValueError, match="unsupported"):
+        parse_cover_image(config)
+
+
+def test_measure_project_prefers_config_first_manuscript_selection(
+    tmp_path: Path,
+) -> None:
+    """A config-less docs tree cannot shadow the configured root manuscript."""
+    root = _plant(
+        tmp_path, small=18, width=1600, height=1000, fraction=0.92, embed_width=""
+    )
+    stray = root / "docs" / "manuscript"
+    stray.mkdir(parents=True)
+    (stray / "01_stray.md").write_text(
+        "![Stray](../../output/figures/missing.png){#fig:stray}\n", encoding="utf-8"
+    )
+    (measured,) = measure_project(root)
+    assert measured.label == "fig:planted"
+
+
+def test_measure_project_prefers_docs_config_when_both_configs_exist(
+    tmp_path: Path,
+) -> None:
+    root = _plant(
+        tmp_path, small=18, width=1600, height=1000, fraction=0.92, embed_width=""
+    )
+    docs = root / "docs" / "manuscript"
+    docs.mkdir(parents=True)
+    (docs / "config.yaml").write_text(_CONFIG.format(fraction=0.92), encoding="utf-8")
+    (docs / "01_docs.md").write_text(
+        "![Docs](../../output/figures/planted.png){#fig:docs}\n", encoding="utf-8"
+    )
+    (measured,) = measure_project(root)
+    assert measured.label == "fig:docs"
+
+
 def test_an_embed_with_no_width_attribute_takes_the_full_text_width(
     tmp_path: Path,
 ) -> None:

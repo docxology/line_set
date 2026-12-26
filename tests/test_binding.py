@@ -350,6 +350,33 @@ def test_a_search_path_already_present_is_not_added_again(tmp_path: Path) -> Non
         assert second.added_paths == ()
 
 
+def test_a_search_path_does_not_relabel_a_package_from_ordinary_imports(
+    tmp_path: Path,
+) -> None:
+    """Provenance policy follows the origin, not the presence of search paths."""
+    source = tmp_path / "source"
+    installed = tmp_path / "installed"
+    write_line_package(source, "source_only_pkg", ("ALPHA",))
+    write_line_package(installed, "installed_pkg", ("ALPHA",), version="1.2.3")
+    metadata = installed / "installed_pkg-1.2.3.dist-info"
+    metadata.mkdir()
+    (metadata / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: installed-pkg\nVersion: 1.2.3\n",
+        encoding="utf-8",
+    )
+    (metadata / "top_level.txt").write_text("installed_pkg\n", encoding="utf-8")
+    with import_sandbox(extra_paths=(installed,)):
+        resolver = ImportResolver([str(source)])
+        from_source = resolver("source_only_pkg")
+        from_install = resolver("installed_pkg")
+        assert from_source.code is ReadCode.RESOLVED
+        assert from_source.provenance.resolver_policy == "explicit-source-paths"
+        assert from_install.code is ReadCode.RESOLVED
+        assert from_install.provenance.resolver_policy == "normal-import"
+        assert from_install.provenance.distribution == "installed-pkg"
+        assert from_install.provenance.distribution_version == "1.2.3"
+
+
 def test_candidates_finds_packages_by_the_declared_naming_convention(
     tmp_path: Path,
 ) -> None:
