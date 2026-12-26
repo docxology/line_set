@@ -54,3 +54,20 @@ metadata:
   license: "CC-BY-4.0 (prose); MIT (code)"
   status: "living document — versioned and revisable"
   geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
+
+# Standard reading-order manuscript record (docxology public-repository standard).
+files:
+  - 00_abstract.md
+  - 00a_atlas_roster.md
+  - 00b_atlas_reader.md
+  - 00c_atlas_evidence.md
+  - 01_introduction.md
+  - 01b_the_set.md
+  - 02_method.md
+  - 02a_formalism.md
+  - 02b_scholarship.md
+  - 03_extensibility.md
+  - 04_examples.md
+  - 05_limits.md
+  - 06_conclusion.md
+  - 99_references.md

@@ -1,6 +1,6 @@
 # Line Set
 
-**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
+**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [MIT License](LICENSE) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery
@@ -178,3 +178,7 @@ private omnibus includes eleven works and excludes Witness:
 - [Copper Line](https://github.com/docxology/copper_line/releases/tag/v0.3.0) — finite-resource exposure arithmetic and burden attribution. [Working paper](https://doi.org/10.5281/zenodo.25069691)
 - [Iron Line](https://github.com/docxology/iron_line/releases/tag/v0.2.1) — scenario-bound recorded recovery-target comparisons. [Working paper](https://doi.org/10.5281/zenodo.25069693)
 - [The Witness Register](https://github.com/docxology/witness_register) — co-registration without aggregation
+
+## License and tests
+
+Line Set is released under the MIT License (see `LICENSE`). Run `uv sync --locked --dev` and `uv run --no-sync pytest tests/` (plus `ruff`/`mypy` gates in `docs/verification.md`) to verify the package.
