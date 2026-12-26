@@ -235,6 +235,19 @@ combined PDF, HTML, and EPUB under the Line Set checkout's `output/pdf/`,
 `output/web/`, and `output/epub/`, and review the validation receipt in
 `output/reports/` before sharing artifacts.
 
+This recipe is also a standing GitHub Actions check in
+[`.github/workflows/render.yml`](../.github/workflows/render.yml), triggered on
+push to `main`, pull requests, and manual dispatch. It pins the same Template
+revision, installs `librsvg2-bin`, `poppler-utils`, Pandoc with
+`pandoc-crossref`, XeLaTeX and its TeX packages, builds the figures, renders and
+validates `working/line_set`, then runs
+`uv run --no-sync python scripts/check_render_smoke.py`. The smoke scan fails
+closed when no rendered text exists and reports any surviving `{{...}}` token
+or `??` cross-reference in the combined Markdown, web HTML, or `pdftotext`
+output. The job uploads the PDF, HTML, EPUB, and reports. See
+[render-smoke.md](render-smoke.md) for artifacts and how to record an observed
+run; defining the workflow is not itself render evidence.
+
 ## Assembling the omnibus
 
 The December 10 Line Set reading uses ten public producer pins. The complete

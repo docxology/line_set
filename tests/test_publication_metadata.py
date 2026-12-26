@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 
 from line_set import SET_VERSION, __version__
@@ -19,6 +20,8 @@ CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
 PUBLICATION = ROOT / "docs" / "publication.md"
 ARCHITECTURE = ROOT / "docs" / "assets" / "architecture-overview.svg"
 LICENSE = ROOT / "LICENSE"
+PYPROJECT = ROOT / "pyproject.toml"
+README = ROOT / "README.md"
 
 SELF = "line_set"
 
@@ -132,6 +135,26 @@ def _publication_rows() -> dict[str, str]:
     return rows
 
 
+def _pyproject() -> dict:
+    return tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
+
+
+def _citation_licenses() -> set[str]:
+    """The SPDX licenses declared in CITATION.cff, after its license key."""
+    licenses: set[str] = set()
+    in_license = False
+    for line in CITATION.read_text(encoding="utf-8").splitlines():
+        if line.startswith("license:"):
+            in_license = True
+            continue
+        if in_license:
+            match = re.match(r"\s+-\s+(\S+)\s*$", line)
+            if not match:
+                break
+            licenses.add(match.group(1))
+    return licenses
+
+
 def test_the_four_version_statements_agree() -> None:
     """Package, manuscript, CITATION.cff, and .zenodo.json state one version."""
 
@@ -226,6 +249,58 @@ def test_the_license_declares_both_halves() -> None:
     assert "CC BY 4.0" in text or "CC-BY-4.0" in text
     assert "creativecommons.org/licenses/by/4.0" in text
     assert "Permission is hereby granted, free of charge" in text
+
+
+def test_pyproject_license_matches_license_and_citation() -> None:
+    """The packaged license expression names both SPDX halves."""
+
+    project = _pyproject()["project"]
+    expression = project["license"]
+    assert expression == "MIT AND CC-BY-4.0"
+    assert project["license-files"] == ["LICENSE"]
+    assert (ROOT / "LICENSE").is_file()
+    assert _citation_licenses() == {"MIT", "CC-BY-4.0"}
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    assert zenodo["license"].upper() == "CC-BY-4.0"
+    assert "MIT" in expression and "CC-BY-4.0" in expression
+
+
+def test_pyproject_urls_match_citation_zenodo_and_readme() -> None:
+    """Package URLs point at the repository, docs, issues, and verified archive."""
+
+    urls = _pyproject()["project"]["urls"]
+    repository = f"https://github.com/docxology/{SELF}"
+    assert urls["Repository"] == repository
+    assert urls["Homepage"] == repository
+    assert urls["Issues"] == f"{repository}/issues"
+    assert urls["Documentation"] == f"{repository}/blob/main/docs/README.md"
+    assert urls["Archive"] == "https://doi.org/10.5281/zenodo.25071244"
+
+    assert _cff_field("repository-code") == repository
+    assert _cff_field("url") == repository
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    supplements = [
+        item["identifier"]
+        for item in zenodo["related_identifiers"]
+        if item["relation"] == "isSupplementTo"
+    ]
+    assert supplements == [repository]
+    assert "10.5281/zenodo.25071244" in LINE_SET_ARCHIVE_DOIS
+    readme = README.read_text(encoding="utf-8")
+    assert urls["Documentation"] in readme or "docs/README.md" in readme
+    assert "https://doi.org/10.5281/zenodo.25071244" in readme
+
+
+def test_pyproject_classifiers_cover_the_declared_python_floor() -> None:
+    """Classifiers agree with the CI interpreter matrix and OS independence."""
+
+    classifiers = set(_pyproject()["project"]["classifiers"])
+    assert "Operating System :: OS Independent" in classifiers
+    assert "Programming Language :: Python :: 3" in classifiers
+    for minor in range(11, 16):
+        assert f"Programming Language :: Python :: 3.{minor}" in classifiers
+    assert "Development Status :: 4 - Beta" in classifiers
+    assert "Intended Audience :: Science/Research" in classifiers
 
 
 def test_no_absolute_local_path_is_shipped() -> None:

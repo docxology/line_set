@@ -9,6 +9,7 @@ Every file in `scripts/` is a thin CLI over `src/`. Business logic belongs in
 - `build_figures.py` — calls `line_set.figures.build_figures()` and prints the output paths
 - `build_omnibus.py` — validates the omnibus plan by default and generates `output/manuscript/` with `--write`
 - `check_registry.py` — runs structural checks over `LINE_SET` and `SHARED_TOKENS`
+- `check_render_smoke.py` — scans rendered outputs for unresolved tokens and cross-references via `line_set.render_smoke.main()`
 - `check_set.py` — runs the reader over the installed siblings and reports status
 - `record_reading.py` — records a dated reading of the installed sibling packages
 - `gen_formalism_ledger.py` — regenerates `data/formalism_claim_ledger.json` via `line_set.formalism_ledger.build_ledger()`

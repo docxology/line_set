@@ -1,0 +1,96 @@
+name: Render Smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render manuscript and smoke check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Install rendering prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            librsvg2-bin poppler-utils fonts-dejavu \
+            pandoc pandoc-crossref \
+            texlive-xetex texlive-fonts-recommended texlive-latex-extra \
+            texlive-bibtex-extra lmodern
+
+      - name: Verify rendering tools
+        run: |
+          xelatex --version
+          pandoc --version
+          pandoc-crossref --version
+          rsvg-convert --version
+          pdftotext -v
+
+      - name: Check out the pinned template
+        env:
+          TEMPLATE_REV: 9a258000e7d762e77f554fe416d1aa21f269d7ee
+        run: |
+          set -euo pipefail
+          TEMPLATE="$RUNNER_TEMP/template"
+          echo "TEMPLATE=$TEMPLATE" >> "$GITHUB_ENV"
+          git clone --filter=blob:none https://github.com/docxology/template.git "$TEMPLATE"
+          git -C "$TEMPLATE" switch --detach "$TEMPLATE_REV"
+          test "$(git -C "$TEMPLATE" rev-parse HEAD)" = "$TEMPLATE_REV"
+          git -C "$TEMPLATE" submodule update --init -- infrastructure/steganography/kmyth
+
+      - name: Build figures without siblings
+        env:
+          LINE_SET_SIBLINGS: ${{ runner.temp }}/empty-siblings
+        run: |
+          set -euo pipefail
+          mkdir -p "$LINE_SET_SIBLINGS"
+          uv sync --locked --python 3.14
+          uv run --no-sync python scripts/build_figures.py
+
+      - name: Render and validate with the pinned template
+        run: |
+          set -euo pipefail
+          LINE_SET_ROOT="$(pwd -P)"
+          cd "$TEMPLATE"
+          uv sync --locked --no-dev --python 3.14
+          mkdir -p projects/working
+          ln -s "$LINE_SET_ROOT" projects/working/line_set
+          uv run --no-sync python scripts/pipeline/stage_03_render.py \
+            --project working/line_set --skip-manuscript-hydration
+          uv run --no-sync python scripts/pipeline/stage_04_validate.py \
+            --project working/line_set
+
+      - name: Check rendered outputs for unresolved tokens and references
+        run: uv run --no-sync python scripts/check_render_smoke.py
+
+      - name: Upload rendered artifacts and validation receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: line-set-render-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            output/pdf/
+            output/web/
+            output/epub/
+            output/reports/
+          if-no-files-found: warn
+          retention-days: 30

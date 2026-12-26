@@ -11,11 +11,15 @@ This file separates current open work from the dated completed log below.
   remain owner-governed. A source refinement pass does not replace the real
   native outputs, independent human reviews and consent needed for the proposed
   comparison. Do not admit a color from a lexical fixture or unexecuted protocol.
-- **Publication rendering is not a standing gate.** Source tests and figure
+- **A render run is evidence only when observed.** Source tests and figure
   checks do not establish a successful current PDF, HTML, EPUB or compiled-volume
-  render. Record actual renderer commands and results rather than extrapolating
-  from an earlier edition. The optional formalism-filter integration still
-  requires its explicitly supplied external tool.
+  render. The standing [render smoke workflow](../.github/workflows/render.yml)
+  renders with the pinned Template revision and scans for unresolved tokens and
+  cross-references, but its definition is not proof of a passing run. Record
+  the actual workflow run, artifacts, and inspected outputs in
+  [render-smoke.md](render-smoke.md) rather than extrapolating from an earlier
+  edition. The optional formalism-filter integration still requires its
+  explicitly supplied external tool.
 - **Physical grayscale print review is not established by screen inspection.**
   Shape/name redundancy, geometry checks and derived printed-point measurements
   are necessary but do not prove human readability on paper.
@@ -73,6 +77,17 @@ These are not represented anywhere as hidden features:
   never copy their prose, registries, figure designs, or evaluator logic.
 
 ## Log
+
+- 2026-12-25 — publication metadata and standing render smoke. Declared the
+  dual MIT/CC-BY-4.0 license expression, `LICENSE` file, repository/docs/archive
+  URLs, and Python 3.11–3.15 classifiers in `pyproject.toml`, bound by metadata
+  tests. Added `scripts/check_render_smoke.py` over `line_set.render_smoke` and
+  `.github/workflows/render.yml`, which renders the manuscript with the pinned
+  Template revision, runs `stage_04_validate.py` and the smoke scan, and uploads
+  PDF/HTML/EPUB/report artifacts. [render-smoke.md](render-smoke.md) describes
+  how a run is evidenced. This entry records static changes only; no local
+  render was run, and no successful render, pinned reading, release version, or
+  historical artifact was refreshed.
 
 - 2026-12-25 — source-relative manuscript figures. Accepted tracked
   `figures/<basename>` (and `./figures/<basename>`) embeds in the omnibus,

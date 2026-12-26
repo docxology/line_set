@@ -34,6 +34,9 @@ about to change it.
 - [Documentation assets](assets/README.md) — the architecture illustration and its ownership.
 - [development.md](development.md) — the local command surface, what each
   command needs, figures, and the render path.
+- [render-smoke.md](render-smoke.md) — the standing render workflow, its
+  pinned Template revision, uploaded artifacts, and how to record an observed
+  run.
 - [envelope.md](envelope.md) — the set-wide report envelope convention
   (`line.report-envelope/1.0`): the shape the instruments publish, alignment
   by convention rather than import, and why the shared string is invisible to

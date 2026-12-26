@@ -23,6 +23,7 @@ contracts.
 - `test_documentation_links.py` — all documentation cross-references resolve
 - `test_publication_metadata.py` — publication metadata across config and package
 - `test_scripts.py` — every read-only script passes on good input
+- `test_render_smoke.py` — render smoke catches unresolved tokens, `??` references, and empty output
 - `test_no_mocks.py` — lexical ban on mocks, stand-in names, path hardcodes
 
 ## Invariants
