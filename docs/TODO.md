@@ -84,10 +84,12 @@ These are not represented anywhere as hidden features:
   tests. Added `scripts/check_render_smoke.py` over `line_set.render_smoke` and
   `.github/workflows/render.yml`, which renders the manuscript with the pinned
   Template revision, runs `stage_04_validate.py` and the smoke scan, and uploads
-  PDF/HTML/EPUB/report artifacts. [render-smoke.md](render-smoke.md) describes
-  how a run is evidenced. This entry records static changes only; no local
-  render was run, and no successful render, pinned reading, release version, or
-  historical artifact was refreshed.
+  PDF/HTML/EPUB/report artifacts. [render-smoke.md](render-smoke.md) records the
+  first observed successful run: workflow run 51874528367 on commit
+  `ba18b9e1360bcc2147d2cbafc3e3d96df2465317` passed both Template stages and the
+  smoke scan with zero unresolved tokens or cross-references; no local render
+  was run, and no pinned reading, release version, or historical artifact was
+  refreshed.
 
 - 2026-12-25 — source-relative manuscript figures. Accepted tracked
   `figures/<basename>` (and `./figures/<basename>`) embeds in the omnibus,

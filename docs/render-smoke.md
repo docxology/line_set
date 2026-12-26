@@ -10,9 +10,10 @@ dispatch, then scans the rendered text before uploading it.
 - Checks out this repository and the
   [pinned Template revision](https://github.com/docxology/template/commit/9a258000e7d762e77f554fe416d1aa21f269d7ee),
   including its `infrastructure/steganography/kmyth` submodule.
-- Installs `librsvg2-bin`, `poppler-utils`, `fonts-dejavu`, `pandoc`,
-  `pandoc-crossref`, `texlive-xetex`, `texlive-fonts-recommended`,
-  `texlive-latex-extra`, `texlive-bibtex-extra`, and `lmodern`.
+- Installs `librsvg2-bin`, `poppler-utils`, `fonts-dejavu`, `texlive-xetex`,
+  `texlive-fonts-recommended`, `texlive-latex-extra`, `texlive-plain-generic`,
+  `texlive-bibtex-extra`, and `lmodern`, plus the pinned Pandoc 3.11 archive
+  and matching pandoc-crossref v0.3.25a binary verified by SHA-256.
 - Syncs Line Set with Python 3.14, builds the figures with no sibling packages,
   links the checkout at `projects/working/line_set` in the Template checkout,
   and runs `stage_03_render.py --skip-manuscript-hydration` followed by
@@ -32,7 +33,9 @@ that the rendered text contains no surviving template tokens or unresolved
 cross-references. It is not a review of the manuscript's claims, not proof that
 a sibling package is installed, and not a substitute for inspecting the PDF,
 HTML, and EPUB. A YAML file or a passing source test is not a successful render.
-No render run is recorded on this page yet.
+The first observed successful run is recorded below. It proves the pinned
+Template can render this source revision; it does not certify the claims or
+replace visual review of the uploaded PDF, HTML, and EPUB.
 
 ## Running the smoke scan locally
 
@@ -55,7 +58,11 @@ earlier edition.
 
 | Workflow run | Commit | Template revision | Smoke result | Artifact |
 | --- | --- | --- | --- | --- |
-| `<run URL>`, `<date>` | `<full SHA>` | `9a258000e7d762e77f554fe416d1aa21f269d7ee` | `PASS` or `FAIL` | `<artifact name or URL>` |
+| [51874528367](https://github.com/docxology/line_set/actions/runs/51874528367), 2026-12-25 | `ba18b9e1360bcc2147d2cbafc3e3d96df2465317` | `9a258000e7d762e77f554fe416d1aa21f269d7ee` | `PASS` | `line-set-render-ba18b9e1360bcc2147d2cbafc3e3d96df2465317-1` |
 
+The 2026-12-25 run completed the pinned Template stages and reported zero
+unresolved `{{TOKEN}}` tokens or `??` cross-references across the rendered
+Markdown, web HTML, and extracted PDF text. Its uploaded artifact holds
+`output/pdf/`, `output/web/`, `output/epub/`, and `output/reports/` (8.9 MB).
 Record the artifact contents that were actually inspected and any failure that
 was observed. Do not relabel a historical render as the current tree.
