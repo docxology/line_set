@@ -1,4 +1,4 @@
-# Documentation index — compliance-line_set
+# Documentation index — line_set
 
 | Document | Purpose |
 | --- | --- |
