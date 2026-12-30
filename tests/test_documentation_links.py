@@ -28,6 +28,7 @@ payloads are evidence, not maintained pages whose bytes may be rewritten.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -137,6 +138,59 @@ def escaping(links: tuple[tuple[Path, str], ...]) -> tuple[str, ...]:
 
 
 # ------------------------------------------------------------- the scan set
+
+
+def test_preserved_manuscript_links_match_their_original_editions() -> None:
+    """Only the seven known figure links may be missing from these exact bytes."""
+    plates = ("vocabulary_matrix.png", "installation_surface.png")
+    fragments = {
+        "manuscript-20260729/00_abstract.md": (
+            "a48e7527a462cd5c520bf617598f89cbad0c64091aeeebf429e8ccb7bfa788ab",
+            ("../output/figures/set_compass.png",),
+        ),
+        "manuscript-20260729/04_examples.md": (
+            "e43d1a4efd4a32752327467cc46267f72ef5d70990a617c28016a8dc6ca53330",
+            tuple(f"../output/figures/{name}" for name in plates),
+        ),
+        "manuscript-v0.6.1-eight-line/04_examples.md": (
+            "72de0613ba41f058b68b0afa6157dc339118e81046958899450392750d4094b1",
+            tuple(f"../../output/figures/{name}" for name in plates),
+        ),
+        "manuscript-v0.7.0-ten-line/04_examples.md": (
+            "ae6faa79115b4e14417bf7afb4f32e595819f8668631e284631debef8513ec87",
+            tuple(f"../../output/figures/{name}" for name in plates),
+        ),
+    }
+    prefix = "docs/releases/evidence"
+    # Read the simple block list without adding a YAML dependency.
+    profile = (PROJECT_ROOT / "compliance_profile.yaml").read_text(encoding="utf-8")
+    lines = [line.partition("#")[0].rstrip() for line in profile.splitlines()]
+    starts = [i for i, line in enumerate(lines) if line.startswith("links:")]
+    assert len(starts) == 1 and lines[starts[0]] == "links:"
+    block = []
+    for line in lines[starts[0] + 1 :]:
+        if not line:
+            continue
+        if not line.startswith(" "):
+            break
+        block.append(line.strip())
+    expected_files = sorted(f"{prefix}/{name}" for name in fragments)
+    assert block[:1] == ["exclude:"]
+    assert sorted(block[1:]) == [f"- {path}" for path in expected_files]
+
+    for name, (digest, expected) in fragments.items():
+        path = PROJECT_ROOT / prefix / name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
+        missing = []
+        for target in link_targets(path.read_text(encoding="utf-8")):
+            if target.startswith("https://github.com/docxology/line_set/blob/main/"):
+                original = PROJECT_ROOT / target.split("/blob/main/", 1)[1]
+            else:
+                original = path.parent / target
+            assert PROJECT_ROOT in original.resolve().parents, target
+            if not original.is_file():
+                missing.append(target)
+        assert tuple(missing) == expected, name
 
 
 def test_the_scan_found_documents_and_links_to_check() -> None:

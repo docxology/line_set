@@ -74,3 +74,12 @@ severity_levels:
   - medium
   - minor
   - ambitious
+
+# These dated fragments retain figure paths from three different set editions.
+# Only these byte-preserved sources use the archive checks in tests/test_documentation_links.py.
+links:
+  exclude:
+    - docs/releases/evidence/manuscript-20260729/00_abstract.md
+    - docs/releases/evidence/manuscript-20260729/04_examples.md
+    - docs/releases/evidence/manuscript-v0.6.1-eight-line/04_examples.md
+    - docs/releases/evidence/manuscript-v0.7.0-ten-line/04_examples.md
