@@ -54,7 +54,7 @@ Exports: `BindingProvenance`, `CandidateOutcome`, `DERIVED_LINE_SUFFIX`, `DIGEST
 
 **Constants**
 
-- `__version__ = "0.9.1"`
+- `__version__ = "2026.12.29"`
 
 ## `line_set._markdown_spans`
 

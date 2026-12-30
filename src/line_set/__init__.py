@@ -8,7 +8,7 @@ Nothing here evaluates anything. A reading reports which declared
 vocabularies were legible and whether any two of them overlapped.
 """
 
-__version__ = "0.9.1"
+__version__ = "2026.12.29"
 
 from .binding import (
     DIGEST_ATTRS,

@@ -1,6 +1,6 @@
 # Getting started
 
-Source edition 0.9.1 · Cite this work · 0.9.0 source archive
+Development edition 2026.12.29 · Cite this work · 0.9.0 source archive
 
 ## Run the local checks
 
