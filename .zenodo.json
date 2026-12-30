@@ -12,7 +12,7 @@
   ],
   "license": "cc-by-4.0",
   "access_right": "open",
-  "version": "0.9.1",
+  "version": "2026.12.29",
   "keywords": [
     "modularity",
     "information hiding",
@@ -140,5 +140,5 @@
       "scheme": "doi"
     }
   ],
-  "notes": "The Collected Volume is the display title for this software-source citation. Source edition 0.9.1 adds a vector opening atlas to the standalone wrapper, The Line Set: Holding Instruments Apart. It carries the original ten-producer reading from 0.9.0 / 10.5281/zenodo.25071244. Earlier source archives are 0.8.0 / 10.5281/zenodo.24124421, 0.7.0 / 10.5281/zenodo.24069475, and 0.2.0 / 10.5281/zenodo.22833507. Sibling DOI references name the verified earlier or archive editions; superseded companion references remain historical in CITATION.cff and docs/publication.md."
+  "notes": "The Collected Volume is the display title for this software-source citation. Development edition 2026.12.29 retains the vector opening atlas in the standalone wrapper, The Line Set: Holding Instruments Apart. It carries the original ten-producer reading from 0.9.0 / 10.5281/zenodo.25071244. Earlier source archives are 0.8.0 / 10.5281/zenodo.24124421, 0.7.0 / 10.5281/zenodo.24069475, and 0.2.0 / 10.5281/zenodo.22833507. Sibling DOI references name the verified earlier or archive editions; superseded companion references remain historical in CITATION.cff and docs/publication.md."
 }

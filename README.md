@@ -1,6 +1,6 @@
 # Line Set
 
-**Source edition 0.9.1** · [Cite this work](CITATION.cff) · [MIT + CC-BY-4.0 License](LICENSE) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
+**Development edition 2026.12.29** · [Cite this work](CITATION.cff) · [MIT + CC-BY-4.0 License](LICENSE) · [0.9.0 source archive](https://doi.org/10.5281/zenodo.25071244)
 
 The [2026-11-08 admission decision](docs/admission/decision-20261108.md)
 adds Copper's dimensioned resource arithmetic and Iron's scenario-bound recovery

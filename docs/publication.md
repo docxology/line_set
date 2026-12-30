@@ -4,22 +4,26 @@
 
 Cite an inspected source checkout by repository, declared version, and full
 commit SHA. For a checkout of `main`, use `git rev-parse HEAD` to obtain the
-exact revision and substitute it in this 0.9.1 example.
+exact revision and substitute it in this development example.
 
 > Friedman, D. A. (2026). *The Line Set: The Collected Volume* (source
-> version 0.9.1, commit `<checkout-sha>`) [Software source].
+> version 2026.12.29, commit `<checkout-sha>`) [Software source].
 > <https://github.com/docxology/line_set>.
 
 ```bibtex
 @software{friedman_line_set_source_2026,
   author  = {Friedman, Daniel Ari},
   title   = {The Line Set: The Collected Volume},
-  version = {0.9.1},
+  version = {2026.12.29},
   year    = {2026},
   url     = {https://github.com/docxology/line_set},
   note    = {Software source at Git commit <checkout-sha>}
 }
 ```
+
+The [0.9.1 source tag](https://github.com/docxology/line_set/tree/v0.9.1)
+retains its December 11, 2026 date and opening atlas. The development version
+continues to use the reviewed 0.9.0 reading and producer pins.
 
 The owner-chosen **Collected Volume** display title is retained. It labels
 this software-source citation, not evidence of a public compiled-volume

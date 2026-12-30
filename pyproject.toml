@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "line_set"
-version = "0.9.1"
+version = "2026.12.29"
 description = "A declaration of the line set, a reader for it, and a non-overlap check"
 license = "MIT AND CC-BY-4.0"
 license-files = ["LICENSE"]

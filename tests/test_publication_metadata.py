@@ -275,7 +275,20 @@ def test_codemeta_matches_pyproject_citation_and_the_dual_license() -> None:
         "https://spdx.org/licenses/MIT",
         "https://spdx.org/licenses/CC-BY-4.0",
     }
-    assert codemeta["datePublished"] == _cff_field("date-released")
+    current, references = CITATION.read_text(encoding="utf-8").split("references:\n", 1)
+    assert "date-released:" not in current
+    assert "datePublished" not in codemeta
+    date = "-".join(__version__.split(".")[:3])
+    assert codemeta["dateModified"] == date
+    config = CONFIG.read_text(encoding="utf-8")
+    assert f'  date: "{date}"' in config
+    assert '  release_status: "unreleased"' in config
+    tagged = next(
+        entry
+        for entry in references.split("  - type: software")
+        if 'version: "0.9.1"' in entry and f'url: "{repository}/tree/v0.9.1"' in entry
+    )
+    assert 'date-released: "2026-12-11"' in tagged
     assert "dateCreated" not in codemeta
 
 

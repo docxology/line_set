@@ -13,6 +13,12 @@
   source files.
 - Keep non-basename targets refused and document the tracked-source route.
 
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions in the form `YYYY.MM.DD`, with an optional same-day revision. Earlier release identifiers remain unchanged.
+
 ## 0.9.1 (2026-12-11)
 
 - Generate an SVG cover and three opening plates from the declared instruments,
