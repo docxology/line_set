@@ -36,7 +36,7 @@ from dataclasses import replace
 import json
 import os
 import re
-from stat import S_IMODE
+from stat import S_IMODE, S_ISREG
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -211,11 +211,19 @@ def _write_record(path: Path, payload: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     destination = path.resolve()
     try:
-        previous_mode = S_IMODE(destination.stat().st_mode)
+        previous = destination.stat()
     except FileNotFoundError:
         previous_mode = None
+    else:
+        if not S_ISREG(previous.st_mode):
+            raise ValueError(f"Reading record is not a regular file: {destination}")
+        # Require write access to the existing file without truncating it.
+        os.close(os.open(destination, os.O_WRONLY))
+        previous_mode = S_IMODE(previous.st_mode)
 
-    with TemporaryDirectory(dir=destination.parent, prefix=".reading-record-") as staging:
+    with TemporaryDirectory(
+        dir=destination.parent, prefix=".reading-record-"
+    ) as staging:
         pending = Path(staging) / "record.json"
         with pending.open("wb") as stream:
             stream.write(payload)

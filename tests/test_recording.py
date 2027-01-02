@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from line_set import (
     reading_digest,
     reading_from_canonical,
 )
-from line_set.recording import build_record, main, review_date
+from line_set.recording import _write_record, build_record, main, review_date
 from tests.support import environment, import_sandbox, write_line_package
 
 
@@ -85,6 +86,24 @@ def test_recorder_writes_rechecks_and_rejects_changed_or_missing_records(
         with pytest.raises(SystemExit) as exc:
             main([*args, "--check"])
         assert exc.value.code == 1
+
+
+@pytest.mark.skipif(
+    os.name != "posix" or os.geteuid() == 0,
+    reason="requires POSIX file-permission enforcement for the current user",
+)
+def test_recorder_respects_existing_file_write_permissions(tmp_path: Path) -> None:
+    target = tmp_path / "record.json"
+    original = b'{"previous": true}\n'
+    target.write_bytes(original)
+    target.chmod(0o444)
+    try:
+        with pytest.raises(PermissionError):
+            _write_record(target, b'{"replacement": true}\n')
+        assert target.read_bytes() == original
+        assert list(tmp_path.iterdir()) == [target]
+    finally:
+        target.chmod(0o644)
 
 
 def test_partial_record_write_preserves_previous_file(tmp_path: Path) -> None:
