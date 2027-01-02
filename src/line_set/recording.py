@@ -34,9 +34,12 @@ from __future__ import annotations
 import argparse
 from dataclasses import replace
 import json
+import os
 import re
+from stat import S_IMODE, S_ISREG
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import (
     LINE_SET,
@@ -203,6 +206,34 @@ def build_record(
     return record, refusals
 
 
+def _write_record(path: Path, payload: bytes) -> None:
+    """Replace the reading record after the complete payload is on disk."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    destination = path.resolve()
+    try:
+        previous = destination.stat()
+    except FileNotFoundError:
+        previous_mode = None
+    else:
+        if not S_ISREG(previous.st_mode):
+            raise ValueError(f"Reading record is not a regular file: {destination}")
+        # Require write access to the existing file without truncating it.
+        os.close(os.open(destination, os.O_WRONLY))
+        previous_mode = S_IMODE(previous.st_mode)
+
+    with TemporaryDirectory(
+        dir=destination.parent, prefix=".reading-record-"
+    ) as staging:
+        pending = Path(staging) / "record.json"
+        with pending.open("wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if previous_mode is not None:
+            pending.chmod(previous_mode)
+        pending.replace(destination)
+
+
 def main(argv: list[str] | None = None) -> None:
     """Write the record, or refuse and say which prerequisite was missing."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -270,8 +301,7 @@ def main(argv: list[str] | None = None) -> None:
         )
         return
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(rendered.encode("utf-8"))
+    _write_record(args.out, rendered.encode("utf-8"))
     census = record["vocabulary_census"]
     assert isinstance(census, dict)
     digest = record["reading_digest"]
