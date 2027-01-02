@@ -32,6 +32,40 @@ def test_review_date_refuses_missing_or_dateless_configuration(tmp_path: Path) -
     assert review_date(path) == "2026-10-21"
 
 
+@pytest.mark.parametrize("scalar", ["2026-10-21", "'2026-10-21' # published"])
+def test_review_date_reads_only_the_direct_paper_date(
+    tmp_path: Path, scalar: str
+) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "archive:\n  date: 2001-01-01\n"
+        "paper:\n  metadata:\n    date: 2002-02-02\n"
+        f"  date: {scalar}\n",
+        encoding="utf-8",
+    )
+    assert review_date(path) == "2026-10-21"
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "archive:\n  date: 2026-10-21\n",
+        "paper:\n  metadata:\n    date: 2026-10-21\n",
+        "paper:\n  date: 2026-10-21 extra\n",
+        "paper:\n  date: 2026-02-30\n",
+        "paper:\n  date: 20261021\n",
+        "paper:\n  date: '2026-10-21\n",
+    ],
+)
+def test_review_date_rejects_ambiguous_or_invalid_dates(
+    tmp_path: Path, contents: str
+) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(contents, encoding="utf-8")
+    with pytest.raises(SystemExit, match="--as-of"):
+        review_date(path)
+
+
 def test_recorder_refuses_absence_without_writing(tmp_path: Path) -> None:
     with import_sandbox(), environment("LINE_SET_SIBLINGS", str(tmp_path)):
         target = tmp_path / "absent.json"
