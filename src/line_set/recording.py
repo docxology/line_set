@@ -33,9 +33,9 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
+from datetime import date
 import json
 import os
-import re
 from stat import S_IMODE, S_ISREG
 import sys
 from pathlib import Path
@@ -56,6 +56,7 @@ from . import (
     sibling_path_resolver,
     vocabulary_census,
 )
+from .omnibus import OmnibusError, _read_paper_fields
 from .record_identity import record_bytes_match
 
 #: Where the record lives, beside the prose that quotes it.
@@ -79,20 +80,25 @@ def review_date(config_path: Path = CONFIG_PATH) -> str:
     function exists to prevent.
     """
     try:
-        text = config_path.read_text(encoding="utf-8")
+        value = _read_paper_fields(config_path).get("date", "")
     except OSError as error:
         raise SystemExit(
             f"cannot read {config_path} for the review date: {error}"
         ) from error
-    found = re.search(
-        r'^\s*date:\s*"?([0-9]{4}-[0-9]{2}-[0-9]{2})"?', text, re.MULTILINE
-    )
-    if found is None:
+    except OmnibusError as error:
         raise SystemExit(
-            f"{config_path} declares no ISO review date, so there is no date to "
-            "record against; add a paper.date field or pass --as-of explicitly"
-        )
-    return found.group(1)
+            f"{error}; supply paper.date or pass --as-of explicitly"
+        ) from error
+
+    try:
+        if date.fromisoformat(value).isoformat() == value:
+            return value
+    except ValueError:
+        pass
+    raise SystemExit(
+        f"{config_path} declares no ISO review date, so there is no date to "
+        "record against; add a paper.date field or pass --as-of explicitly"
+    )
 
 
 #: Bumped when the record's shape changes, so a reader can tell which it holds.

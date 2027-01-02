@@ -760,13 +760,8 @@ def _yaml_quote(value: str) -> str:
     )
 
 
-def read_paper_config(path: Path) -> PaperConfig:
-    """Read the ``paper:`` block of a manuscript configuration.
-
-    Refuses a configuration with no title or no version rather than inventing
-    either: a volume that stated a version it did not read would be making the
-    one claim this compilation is supposed to be able to support.
-    """
+def _read_paper_fields(path: Path) -> dict[str, str]:
+    """Read supported scalar fields directly under the manuscript's paper block."""
     text = path.read_text(encoding="utf-8")
     block = top_level_block(text, "paper")
     if block is None:
@@ -791,6 +786,17 @@ def read_paper_config(path: Path) -> PaperConfig:
             and not line.lstrip().startswith("#")
         ):
             raise OmnibusError(f"{path}: unsupported multiline paper scalar")
+    return fields
+
+
+def read_paper_config(path: Path) -> PaperConfig:
+    """Read the ``paper:`` block of a manuscript configuration.
+
+    Refuses a configuration with no title or no version rather than inventing
+    either: a volume that stated a version it did not read would be making the
+    one claim this compilation is supposed to be able to support.
+    """
+    fields = _read_paper_fields(path)
     missing = [name for name in ("title", "version") if not fields.get(name)]
     if missing:
         raise OmnibusError(f"{path} declares no paper {' or '.join(missing)}")
